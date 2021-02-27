@@ -22,6 +22,7 @@ import com.android.launcher3.DeviceProfile
 import com.android.launcher3.DeviceProfile.Companion.DEFAULT_SCALE
 import com.android.launcher3.DeviceProfile.ViewScaleProvider
 import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.Utilities
 import com.android.launcher3.deviceprofile.AllAppsProfile.Factory.createAllAppsWithResponsive
 import com.android.launcher3.deviceprofile.BottomSheetProfile.Factory.createBottomSheetProfile
@@ -214,8 +215,17 @@ class DeviceProfileBuilder(
             ResponsiveCellSpecsProvider.create(
                 ResourceHelper(context, displayOptionSpec.workspaceCellSpecsId)
             )
+        val iconScale = LauncherPrefs.ICON_SIZE.get(context) / 100f
+        val fontScale = LauncherPrefs.FONT_SIZE.get(context) / 100f
         responsiveWorkspaceCellSpec =
-            workspaceCellSpecs.getCalculatedSpec(responsiveAspectRatio, deviceProperties.heightPx)
+            workspaceCellSpecs
+                .getCalculatedSpec(responsiveAspectRatio, deviceProperties.heightPx)
+                .let {
+                    it.copy(
+                        iconSize = (it.iconSize * iconScale).toInt(),
+                        iconTextSize = (it.iconTextSize * fontScale).toInt(),
+                    )
+                }
         val hotseatProfileInitialValues =
             createHotseatProfileInitialValues(
                 /*deviceProperties*/
