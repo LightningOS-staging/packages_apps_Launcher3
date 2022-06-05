@@ -356,7 +356,12 @@ class DeviceProfileBuilder(
                 displayOptionSpec, /*allAppsTopPadding*/
                 allAppsTopPadding,
             )
-        if (inv.enableTwoLinesInAllApps && allAppsProfile.maxAllAppsTextLineCount != 2) {
+        val allAppsIconText = LauncherPrefs.SHOW_DRAWER_LABELS.get(context)
+        if (
+            inv.enableTwoLinesInAllApps &&
+                allAppsIconText &&
+                allAppsProfile.maxAllAppsTextLineCount != 2
+        ) {
             // Add extra textHeight to the existing allAppsCellHeight.
             allAppsProfile =
                 allAppsProfile.copyWithCellHeightPx(
@@ -365,7 +370,14 @@ class DeviceProfileBuilder(
                 )
         }
         val allAppsCellHeightMultiplier = LauncherPrefs.ROW_HEIGHT.get(context) / 100f
-        if (allAppsCellHeightMultiplier != 1f) {
+        if (!allAppsIconText) {
+            val drawerWidth =
+                deviceProperties.availableWidthPx -
+                    workspaceProfile.desiredWorkspaceHorizontalMarginPx * 2
+            val cellWidth = drawerWidth / allAppsProfile.numShownAllAppsColumns
+            allAppsProfile =
+                allAppsProfile.copyWithCellHeightPx((cellWidth * allAppsCellHeightMultiplier).toInt())
+        } else if (allAppsCellHeightMultiplier != 1f) {
             allAppsProfile =
                 allAppsProfile.copyWithCellHeightPx(
                     (allAppsProfile.cellHeightPx * allAppsCellHeightMultiplier).toInt()
