@@ -364,6 +364,13 @@ class DeviceProfileBuilder(
                         Utilities.calculateTextHeight(allAppsProfile.iconTextSizePx)
                 )
         }
+        val allAppsCellHeightMultiplier = LauncherPrefs.ROW_HEIGHT.get(context) / 100f
+        if (allAppsCellHeightMultiplier != 1f) {
+            allAppsProfile =
+                allAppsProfile.copyWithCellHeightPx(
+                    (allAppsProfile.cellHeightPx * allAppsCellHeightMultiplier).toInt()
+                )
+        }
         val bottomSheetProfile =
             createBottomSheetProfile(
                 deviceProperties,
