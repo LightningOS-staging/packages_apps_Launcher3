@@ -230,6 +230,7 @@ android_library {
         "PlatformComposeCore",
         "PlatformComposeSceneTransitionLayout",
         "cuebarlib",
+        "SettingsLib",
     ],
     manifest: "AndroidManifest-common.xml",
     min_sdk_version: min_launcher3_sdk_version,
