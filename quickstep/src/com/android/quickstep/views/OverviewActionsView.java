@@ -214,17 +214,23 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         // an ImageButton in go launcher (does not share a common class with Button). Take care when
         // casting this.
         View screenshotButton = findViewById(R.id.action_screenshot);
+        View screenshotButtonSpace = findViewById(R.id.action_screenshot_space);
         screenshotButton.setOnClickListener(this);
         screenshotButton.setVisibility(mScreenshot ? VISIBLE : GONE);
+        screenshotButtonSpace.setVisibility(mScreenshot ? VISIBLE : GONE);
 
 
         View clearallButton = findViewById(R.id.action_clear_all);
+        View clearallButtonSpace = findViewById(R.id.action_clear_all_space);
         clearallButton.setOnClickListener(this);
         clearallButton.setVisibility(mClearAll ? VISIBLE : GONE);
+        clearallButtonSpace.setVisibility(mClearAll ? VISIBLE : GONE);
 
         View lensButton = findViewById(R.id.action_lens);
+        View lensButtonSpace = findViewById(R.id.action_lens_space);
         lensButton.setOnClickListener(this);
         lensButton.setVisibility(mLens && Utilities.isGSAEnabled(getContext()) ? VISIBLE : GONE);
+        lensButtonSpace.setVisibility(mLens && Utilities.isGSAEnabled(getContext()) ? VISIBLE : GONE);
     }
 
     /**
