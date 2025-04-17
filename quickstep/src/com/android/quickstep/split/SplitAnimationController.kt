@@ -1185,16 +1185,6 @@ class SplitAnimationController(
             val taskId = taskInfo.taskId
             val mode = change.mode
 
-            // Find the target tasks' root tasks since those are the split stages that need to
-            // be animated (the tasks themselves are children and thus inherit animation).
-            if (taskId == initialTaskId || taskId == secondTaskId) {
-                check(TransitionUtil.isOpeningMode(mode) || mode == TRANSIT_CHANGE) {
-                    "Expected task to be showing (opening or change), but " +
-                        "taskId=$taskId (initial=$initialTaskId, second=$secondTaskId) " +
-                        "has mode=${TransitionInfo.modeToString(mode)}"
-                }
-            }
-
             if (taskId == initialTaskId) {
                 splitRoot1 = change
                 val parentToken1 = change.parent
