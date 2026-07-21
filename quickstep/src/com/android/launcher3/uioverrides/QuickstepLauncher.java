@@ -582,7 +582,6 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         int container = itemInfo.container;
         shortcuts.add(SplitShortcut.SHORTCUT_FACTORY);
         shortcuts.add(UNINSTALL);
-        shortcuts.add(WellbeingModel.PAUSE_APPS);
         shortcuts.add(WIDGETS);
         shortcuts.add(KILL_APP);
         shortcuts.add(INSTALL);
