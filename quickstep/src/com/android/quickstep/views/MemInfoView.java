@@ -161,17 +161,7 @@ public class MemInfoView extends TextView implements Insettable {
 
     public void updateVerticalMargin(NavigationMode mode) {
         LayoutParams lp = (LayoutParams) getLayoutParams();
-        int bottomMargin;
-
-        if (!mDp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent() && (mode == THREE_BUTTONS || mode == TWO_BUTTONS)) {
-            bottomMargin = getResources().getDimensionPixelSize(R.dimen.meminfo_bottom_margin_three_button);
-        } else if (mDp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent() && (mode == THREE_BUTTONS || mode == TWO_BUTTONS)) {
-            bottomMargin = getResources().getDimensionPixelSize(R.dimen.meminfo_bottom_margin_taskbar);
-        } else if (mDp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent() && !(mode == THREE_BUTTONS || mode == TWO_BUTTONS)) {
-            bottomMargin = getResources().getDimensionPixelSize(R.dimen.meminfo_bottom_margin_transient_taskbar);
-        } else {
-            bottomMargin = getResources().getDimensionPixelSize(R.dimen.meminfo_bottom_margin_gesture);
-        }
+        int bottomMargin = mDp.getOverviewActionsClaimedSpaceBelow();
 
         lp.setMargins(lp.leftMargin, lp.topMargin, lp.rightMargin, bottomMargin);
         lp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;

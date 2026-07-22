@@ -20,6 +20,8 @@ import android.content.Context
 import android.graphics.PointF
 import android.graphics.Rect
 import com.android.launcher3.CellLayout.ContainerType
+import com.android.launcher3.LauncherPrefs
+import com.android.launcher3.R
 import com.android.launcher3.deviceprofile.AllAppsProfile
 import com.android.launcher3.deviceprofile.BottomSheetProfile
 import com.android.launcher3.deviceprofile.DeviceProfileBuilder
@@ -510,8 +512,14 @@ data class DeviceProfile(
             val overviewActionsSpace =
                 if (deviceProperties.isLargeScreen) 0
                 else (overviewProfile.actionsTopMarginPx + overviewProfile.actionsHeight)
-            return overviewActionsSpace + overviewActionsClaimedSpaceBelow
+            return overviewActionsSpace + memInfoHeight + overviewActionsClaimedSpaceBelow
         }
+
+    val memInfoHeight: Int
+        get() =
+            if (LauncherPrefs.RECENTS_MEMINFO.get(displayInfo.context))
+                displayInfo.context.resources.getDimensionPixelSize(R.dimen.meminfo_claimed_height)
+            else 0
 
     /**
      * Takes the View and return the scales of width and height depending on the DeviceProfile
