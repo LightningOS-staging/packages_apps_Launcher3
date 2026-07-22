@@ -84,6 +84,9 @@ open class RecentsState(@JvmField val ordinal: Int, private val mFlags: Int) :
     /** For this state, whether overview actions should be shown. */
     fun hasOverviewActions() = hasFlag(FLAG_OVERVIEW_ACTIONS)
 
+    /** For this state, whether mem info view should be shown. */
+    fun hasMemInfoView() = hasFlag(FLAG_MEMINFO)
+
     /** For this state, whether live tile should be shown. */
     fun hasLiveTile() = hasFlag(FLAG_LIVE_TILE)
 
@@ -265,6 +268,7 @@ open class RecentsState(@JvmField val ordinal: Int, private val mFlags: Int) :
         private val FLAG_IS_IN_OVERVIEW = BaseState.getFlag(11)
         private val FLAG_TASK_BORDER_ENABLED = BaseState.getFlag(12)
         private val FLAG_EMPTY_MESSAGE = BaseState.getFlag(13)
+        private val FLAG_MEMINFO = BaseState.getFlag(14)
 
         private const val PREDICTIVE_BACK_DURATION = 1000L
         private const val PREDICTIVE_BACK_MAX_RECENTS_SCALE_LAUNCH = 1.1f
@@ -299,7 +303,8 @@ open class RecentsState(@JvmField val ordinal: Int, private val mFlags: Int) :
                     FLAG_IS_IN_OVERVIEW or
                     FLAG_IS_TASK_VIEW_INTERACTIVE or
                     FLAG_TASK_BORDER_ENABLED or
-                    FLAG_EMPTY_MESSAGE),
+                    FLAG_EMPTY_MESSAGE or
+                    FLAG_MEMINFO),
             )
         @JvmField
         val MODAL_TASK: RecentsState =
@@ -313,7 +318,8 @@ open class RecentsState(@JvmField val ordinal: Int, private val mFlags: Int) :
                     FLAG_LIVE_TILE or
                     FLAG_RECENTS_SURFACE_VISIBLE or
                     FLAG_RECENTS_VIEW_VISIBLE or
-                    FLAG_IS_IN_OVERVIEW),
+                    FLAG_IS_IN_OVERVIEW or
+                    FLAG_MEMINFO),
             )
         @JvmField
         val BACKGROUND_APP: RecentsState =

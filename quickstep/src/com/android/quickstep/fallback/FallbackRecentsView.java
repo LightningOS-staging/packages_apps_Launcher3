@@ -54,6 +54,7 @@ import com.android.quickstep.util.SurfaceTransactionApplier;
 import com.android.quickstep.views.EmptyRecentsMessageView;
 import com.android.quickstep.views.OverviewActionsView;
 import com.android.quickstep.views.RecentsDismissUtils;
+import com.android.quickstep.views.MemInfoView;
 import com.android.quickstep.views.RecentsView;
 import com.android.quickstep.views.RecentsViewContainer;
 import com.android.quickstep.views.TaskContainer;
@@ -85,12 +86,14 @@ public abstract class FallbackRecentsView<CONTAINER_TYPE extends Context & Recen
             SplitSelectStateController splitController,
             @Nullable DesktopRecentsTransitionController desktopRecentsTransitionController,
             SurfaceTransactionApplier surfaceTransactionApplier,
-            @NonNull EmptyRecentsMessageView emptyRecentsMessageView) {
+            @NonNull EmptyRecentsMessageView emptyRecentsMessageView,
+            MemInfoView memInfoView) {
         super.init(actionsView,
                 splitController,
                 desktopRecentsTransitionController,
                 surfaceTransactionApplier,
-                emptyRecentsMessageView);
+                emptyRecentsMessageView,
+                memInfoView);
         if (mContainer instanceof RecentsSurfaceManager) {
             // These will be set during the state transition to DEFAULT
             return;

@@ -139,6 +139,7 @@ import com.android.quickstep.util.RecentsSurfaceProtoLogProxy
 import com.android.quickstep.util.SurfaceTransactionApplier
 import com.android.quickstep.util.TraceStateLoggerHelper
 import com.android.quickstep.views.EmptyRecentsMessageView
+import com.android.quickstep.views.MemInfoView
 import com.android.quickstep.views.OverviewActionsView
 import com.android.quickstep.views.RecentsView
 import com.android.quickstep.views.RecentsViewContainer
@@ -196,6 +197,7 @@ constructor(
     }
 
     private var recentsView: SurfaceRecentsView? = null
+    private var memInfoView: MemInfoView? = null
     private var windowlessWindowManager: WindowlessWindowManager? = null
     private var surfaceControlViewHost: SurfaceControlViewHost? = null
     private val layoutInflater: LayoutInflater = LayoutInflater.from(this).cloneInContext(this)
@@ -490,6 +492,7 @@ constructor(
             layoutInflater.inflate(R.layout.fallback_recents_activity, null) as LauncherRootView
         surfaceView?.let {
             actionsView = it.findViewById(R.id.overview_actions_view)
+            memInfoView = it.findViewById(R.id.meminfo)
             val emptyRecentsMessageView =
                 it.findViewById<EmptyRecentsMessageView>(R.id.empty_recents_message_view)
             recentsView =
@@ -509,6 +512,7 @@ constructor(
                             ),
                             SurfaceTransactionApplier(rootView),
                             emptyRecentsMessageView,
+                            memInfoView,
                         )
                     }
             actionsView?.apply {
@@ -1068,6 +1072,8 @@ constructor(
     }
 
     override fun getActionsView() = actionsView
+
+    override fun getMemInfoView(): MemInfoView? = memInfoView
 
     override fun addForceInvisibleFlag(flag: Int) {}
 

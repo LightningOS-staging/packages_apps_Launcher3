@@ -222,4 +222,7 @@ public interface RecentsViewContainer extends ActivityContext {
      */
     void goToRecentsState(RecentsState recentsState, boolean animated,
             Animator.AnimatorListener listener);
+
+    @Nullable
+    MemInfoView getMemInfoView();
 }
