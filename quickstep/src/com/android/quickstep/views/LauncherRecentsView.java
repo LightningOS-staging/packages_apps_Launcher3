@@ -85,12 +85,14 @@ public class LauncherRecentsView extends RecentsView<QuickstepLauncher, Launcher
             SplitSelectStateController splitPlaceholderView,
             @Nullable DesktopRecentsTransitionController desktopRecentsTransitionController,
             SurfaceTransactionApplier surfaceTransactionApplier,
-            @NonNull EmptyRecentsMessageView emptyRecentsMessageView) {
+            @NonNull EmptyRecentsMessageView emptyRecentsMessageView,
+            MemInfoView memInfoView) {
         super.init(actionsView,
                 splitPlaceholderView,
                 desktopRecentsTransitionController,
                 surfaceTransactionApplier,
-                emptyRecentsMessageView);
+                emptyRecentsMessageView,
+                memInfoView);
         setContentAlpha(0);
     }
 
