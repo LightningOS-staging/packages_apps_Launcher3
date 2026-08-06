@@ -112,8 +112,7 @@ public class DeepShortcutView extends FrameLayout implements BubbleTextHolder {
             return;
         }
         Drawable background = getBackground();
-        if (BlurBackgroundHelper.Companion.isHomescreenBlurFlagEnabled()
-                && background instanceof LayerDrawable l) {
+        if (background instanceof LayerDrawable l) {
             // When we use blur, we have a LayerDrawable of
             // [BackgroundBlurDrawable, GradientDrawable] as the background.
             background = l.getDrawable(1);
