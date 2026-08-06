@@ -816,9 +816,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         Folder openFolder = getOpen(mActivityContext);
         closeOpenFolder(openFolder);
 
-        if (BlurBackgroundHelper.Companion.isHomescreenBlurFlagEnabled()) {
             mBlurBackgroundHelper.prepareToOpenFolder(this);
-        }
 
         mContent.bindItems(items);
         centerAboutIcon();

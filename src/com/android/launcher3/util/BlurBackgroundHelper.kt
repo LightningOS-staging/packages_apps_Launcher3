@@ -64,6 +64,12 @@ open class BlurBackgroundHelper @Inject constructor() {
 
     open fun folderCloseComplete() {}
 
+    open fun prepareToOpenPopup(popup: View) {}
+
+    open fun drawPopupBlur(canvas: Canvas, pathWrapper: PathWrapper?, view: View) {}
+
+    open fun popupCloseComplete() {}
+
     open fun isBlurEnabled() = false
 
     companion object {

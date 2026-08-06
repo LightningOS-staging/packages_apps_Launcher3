@@ -252,10 +252,42 @@ constructor(
         folderBlurDrawable?.setVisible(false, false)
     }
 
+    override fun prepareToOpenPopup(popup: View) {
+        if (!isBlurEnabled()) {
+            return
+        }
+
+        val popupVisibility = popup.visibility
+        try {
+            popup.visibility = View.INVISIBLE
+            snapshotRendererForMenu.takeSnapshot()
+        } finally {
+            popup.visibility = popupVisibility
+        }
+    }
+
+    override fun drawPopupBlur(canvas: Canvas, pathWrapper: PathWrapper?, view: View) {
+        if (!isBlurEnabled() || snapshotRendererForMenu.isTakingSnapshot) {
+            return
+        }
+
+        drawCrossWindowBlur(canvas, pathWrapper, view)
+        drawWorkspaceBlurForMenu(
+            canvas,
+            Rect(view.left, view.top, view.right, view.bottom),
+            pathWrapper?.cornerRadius ?: folderCornerRadius,
+        )
+    }
+
+    override fun popupCloseComplete() {
+        if (snapshotRendererForMenu.workspaceBlurRenderNode.hasDisplayList()) {
+            snapshotRendererForMenu.workspaceBlurRenderNode.discardDisplayList()
+        }
+        folderBlurDrawable?.setVisible(false, false)
+    }
+
     override fun isBlurEnabled(): Boolean {
-        return !shouldReduceWorkspaceBlurUsage(activityContext.asContext()) &&
-            isHomescreenBlurFlagEnabled() &&
-            blurState.value
+        return !shouldReduceWorkspaceBlurUsage(activityContext.asContext()) && blurState.value
     }
 
     class SnapshotRenderer(name: String, private val activityContext: ActivityContext) {
