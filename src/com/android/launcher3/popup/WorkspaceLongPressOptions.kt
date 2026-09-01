@@ -70,6 +70,9 @@ import com.android.launcher3.widgetpicker.datasource.WidgetCreatorAppPackageProv
 /** Class to create default set of long-press options. */
 object WorkspaceLongPressOptions {
 
+    private const val DEFAULT_WP_PKG = "com.android.wallpaper"
+    private const val GOOGLE_WP_PKG = "com.google.android.apps.wallpaper"
+
     @JvmStatic
     @JvmOverloads
     fun getAll(ctx: Context, addA11yTargets: Boolean = false): List<PopupData> = buildList {
@@ -419,7 +422,8 @@ object WorkspaceLongPressOptions {
         if (launcher.resources.getBoolean(R.bool.desktop_form_factor)) {
             intent.putExtra(EXTRA_WALLPAPER_DESTINATION, DESTINATION_WALLPAPER_CATEGORIES)
         }
-        val pickerPackage = launcher.getString(R.string.wallpaper_picker_package)
+        val isGoogleWpInstalled = com.android.internal.util.lightning.Utils.isPackageInstalled(v.context, GOOGLE_WP_PKG)
+        val pickerPackage = if (isGoogleWpInstalled) GOOGLE_WP_PKG else DEFAULT_WP_PKG
         if (!TextUtils.isEmpty(pickerPackage)) {
             intent.setPackage(pickerPackage)
         }
