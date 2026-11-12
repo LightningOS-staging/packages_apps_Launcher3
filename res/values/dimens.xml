@@ -561,4 +561,12 @@
     <dimen name="dialog_padding">24dp</dimen>
     <dimen name="dialog_width">400dp</dimen>
 
+
+    <!-- Oval preview size -->
+    <dimen name="oval_notification_size">26dp</dimen>
+    <dimen name="color_picker_preview_height">48dp</dimen>
+
+    <!-- Custom icon picker -->
+    <dimen name="icon_picker_cell_size">56dp</dimen>
+    <dimen name="icon_picker_cell_padding">8dp</dimen>
 </resources>
