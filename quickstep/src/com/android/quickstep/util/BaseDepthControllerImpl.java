@@ -213,7 +213,8 @@ public class BaseDepthControllerImpl<
     @VisibleForTesting
     public boolean shouldBlur() {
         boolean hasOpaqueBg = mContainer.getScrimView().isFullyOpaque();
-        return mCrossWindowBlursEnabled && !hasOpaqueBg && !mPauseBlurs;
+        return mCrossWindowBlursEnabled && !hasOpaqueBg && !mPauseBlurs
+                && LauncherPrefs.DRAWER_BLUR.get(mContainer);
     }
 
     protected void onInvalidSurface() { }

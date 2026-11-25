@@ -33,6 +33,7 @@ import androidx.core.graphics.toRect
 import androidx.core.view.allViews
 import com.android.internal.graphics.drawable.BackgroundBlurDrawable
 import com.android.launcher3.Flags.enableBlurForComposeMenus
+import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.Utilities.shouldReduceWorkspaceBlurUsage
 import com.android.launcher3.dagger.ActivityContextSingleton
@@ -287,7 +288,9 @@ constructor(
     }
 
     override fun isBlurEnabled(): Boolean {
-        return !shouldReduceWorkspaceBlurUsage(activityContext.asContext()) && blurState.value
+        return !shouldReduceWorkspaceBlurUsage(activityContext.asContext()) &&
+            blurState.value &&
+            LauncherPrefs.DRAWER_BLUR.get(activityContext.asContext())
     }
 
     class SnapshotRenderer(name: String, private val activityContext: ActivityContext) {
