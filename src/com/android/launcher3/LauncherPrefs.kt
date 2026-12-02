@@ -402,6 +402,8 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
         @JvmField val DOCK_SEARCH = backedUpItem("pref_dock_search", true)
 
+        @JvmField val HOME_GLANCE = backedUpItem("pref_home_glance", true)
+
         @JvmStatic
         fun isDockSearchEnabled(context: Context): Boolean {
             if (isHotseatQsbEnabled(context)) {

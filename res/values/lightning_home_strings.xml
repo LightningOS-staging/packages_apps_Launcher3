@@ -7,6 +7,13 @@
     <string name="dock_search_hint">Search apps, web, settings</string>
     <string name="dock_search_voice">Voice search</string>
     <string name="dock_search_lens">Search with camera</string>
+    <string name="glance_temperature">%1$d°</string>
+    <string name="glance_weather_description">%1$d°, %2$s</string>
+    <string name="glance_event_now">%1$s now</string>
+    <string name="glance_event_soon">%1$s in %2$d min</string>
+    <string name="glance_event_at">%1$s at %2$s</string>
+    <string name="glance_pref_title">At a glance</string>
+    <string name="glance_pref_summary">Date, weather and your next event above the home grid</string>
     <string name="dock_search_pref_title">Search bar in dock</string>
     <string name="dock_search_pref_summary">Show a search pill under the dock icons</string>
 </resources>

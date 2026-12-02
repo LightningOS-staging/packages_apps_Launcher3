@@ -6,4 +6,7 @@
 <resources>
     <color name="dock_search_bg">#E6FFFFFF</color>
     <color name="dock_search_hint">#3C404A</color>
+    <color name="glance_sun_on_dark">#F2C02E</color>
+    <color name="glance_sun_on_light">#B07A00</color>
+    <color name="glance_shadow">#66000000</color>
 </resources>

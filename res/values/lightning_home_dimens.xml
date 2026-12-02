@@ -11,4 +11,15 @@
     <dimen name="dock_search_side_padding">8dp</dimen>
     <dimen name="dock_search_hint_gap">10dp</dimen>
     <dimen name="dock_search_hint_size">16sp</dimen>
+    <dimen name="glance_reserved_height">76dp</dimen>
+    <dimen name="glance_side_inset">10dp</dimen>
+    <dimen name="glance_date_size">32sp</dimen>
+    <dimen name="glance_detail_size">14sp</dimen>
+    <dimen name="glance_detail_gap">8dp</dimen>
+    <dimen name="glance_weather_icon">20dp</dimen>
+    <dimen name="glance_event_icon">18dp</dimen>
+    <dimen name="glance_icon_gap">4dp</dimen>
+    <dimen name="glance_separator">4dp</dimen>
+    <dimen name="glance_separator_margin">10dp</dimen>
+    <dimen name="glance_shadow_radius">3dp</dimen>
 </resources>
