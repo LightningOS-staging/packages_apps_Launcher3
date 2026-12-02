@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/materialColorSurfaceContainerHigh" />
+    <corners android:radius="@dimen/drawer_search_menu_radius" />
+    <padding
+        android:top="@dimen/drawer_search_menu_inset"
+        android:bottom="@dimen/drawer_search_menu_inset" />
+</shape>

@@ -618,4 +618,11 @@
     <dimen name="lock_chip_spacing">8dp</dimen>
     <dimen name="drawer_chip_icon_size">18dp</dimen>
     <dimen name="drawer_chip_icon_padding">6dp</dimen>
+    <dimen name="drawer_search_menu_size">48dp</dimen>
+    <dimen name="drawer_search_menu_gap">8dp</dimen>
+    <dimen name="drawer_search_menu_reserve">56dp</dimen>
+    <dimen name="drawer_search_menu_radius">24dp</dimen>
+    <dimen name="drawer_search_menu_inset">8dp</dimen>
+    <dimen name="drawer_search_menu_elevation">6dp</dimen>
+    <dimen name="drawer_search_menu_offset">8dp</dimen>
 </resources>

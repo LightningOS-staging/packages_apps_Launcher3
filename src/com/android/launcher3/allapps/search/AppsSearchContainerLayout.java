@@ -30,6 +30,8 @@ import android.text.Selection;
 import android.text.SpannableStringBuilder;
 import android.text.method.TextKeyListener;
 import android.util.AttributeSet;
+import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -177,7 +179,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     }
 
     private void showMenu() {
-        PopupMenu popup = new PopupMenu(getContext(), this);
+        PopupMenu popup = new PopupMenu(
+                new ContextThemeWrapper(getContext(), R.style.DrawerSearchMenuTheme), this,
+                Gravity.END);
         Menu menu = popup.getMenu();
         boolean pinned = PinnedAppsStore.isPinnedMode(getContext());
         menu.add(MENU_GROUP_TOP_ROW, MENU_SUGGESTIONS, 0, R.string.drawer_top_row_suggestions)

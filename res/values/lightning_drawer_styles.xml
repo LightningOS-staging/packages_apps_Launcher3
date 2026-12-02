@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <style name="DrawerSearchMenuTheme">
+        <item name="android:popupMenuStyle">@style/DrawerSearchMenu</item>
+        <item name="android:textColorPrimary">@color/materialColorOnSurface</item>
+        <item name="android:colorAccent">@color/materialColorPrimary</item>
+    </style>
+
+    <style name="DrawerSearchMenu" parent="@android:style/Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_drawer_search_menu</item>
+        <item name="android:popupElevation">@dimen/drawer_search_menu_elevation</item>
+        <item name="android:overlapAnchor">false</item>
+        <item name="android:dropDownVerticalOffset">@dimen/drawer_search_menu_offset</item>
+    </style>
+</resources>
