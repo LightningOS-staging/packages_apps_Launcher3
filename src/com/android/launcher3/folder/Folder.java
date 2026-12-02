@@ -40,6 +40,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.appwidget.AppWidgetHostView;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Insets;
 import android.graphics.Rect;
@@ -604,20 +605,34 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return mInfo;
     }
 
-    private static final int[] FOLDER_COLORS = {
+    static final int[] FOLDER_COLORS = {
             0,
-            R.color.materialColorPrimaryContainer,
-            R.color.materialColorTertiaryContainer,
-            R.color.materialColorSecondaryContainer,
-            R.color.materialColorSurfaceContainerHighest,
+            R.color.folder_tone_violet,
+            R.color.folder_tone_teal,
+            R.color.folder_tone_coral,
+            R.color.folder_tone_amber,
+            R.color.folder_tone_blue,
+            R.color.folder_tone_green,
     };
 
-    private static final int[] FOLDER_COLOR_NAMES = {
+    static final int[] FOLDER_TEXT_COLORS = {
+            0,
+            R.color.folder_tone_violet_on,
+            R.color.folder_tone_teal_on,
+            R.color.folder_tone_coral_on,
+            R.color.folder_tone_amber_on,
+            R.color.folder_tone_blue_on,
+            R.color.folder_tone_green_on,
+    };
+
+    static final int[] FOLDER_COLOR_NAMES = {
             R.string.folder_color_default,
-            R.string.folder_color_lavender,
-            R.string.folder_color_rose,
-            R.string.folder_color_orchid,
-            R.string.folder_color_stone,
+            R.string.folder_color_violet,
+            R.string.folder_color_teal,
+            R.string.folder_color_coral,
+            R.string.folder_color_amber,
+            R.string.folder_color_blue,
+            R.string.folder_color_green,
     };
 
     private void applyFolderColor() {
@@ -629,6 +644,15 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 ? mDefaultBackgroundColor
                 : ResourcesCompat.getColor(
                         getResources(), FOLDER_COLORS[index], getContext().getTheme()));
+        int text = index == FolderColorStore.DEFAULT
+                ? Themes.getAttrColor(getContext(), R.attr.folderTextColor)
+                : getContext().getColor(FOLDER_TEXT_COLORS[index]);
+        mFolderName.setTextColor(text);
+        ColorStateList tint = ColorStateList.valueOf(text);
+        mLockButton.setImageTintList(tint);
+        if (mColorButton != null) {
+            mColorButton.setImageTintList(tint);
+        }
         invalidate();
     }
 

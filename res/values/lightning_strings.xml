@@ -221,8 +221,10 @@
     <string name="icon_shape_title">Icon shape</string>
     <string name="folder_color_action">Folder colour</string>
     <string name="folder_color_default">Default</string>
-    <string name="folder_color_lavender">Lavender</string>
-    <string name="folder_color_rose">Rose</string>
-    <string name="folder_color_orchid">Orchid</string>
-    <string name="folder_color_stone">Stone</string>
+    <string name="folder_color_violet">Violet</string>
+    <string name="folder_color_teal">Teal</string>
+    <string name="folder_color_coral">Coral</string>
+    <string name="folder_color_amber">Amber</string>
+    <string name="folder_color_blue">Blue</string>
+    <string name="folder_color_green">Green</string>
 </resources>

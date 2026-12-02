@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <color name="folder_tone_violet">#EBDDFF</color>
+    <color name="folder_tone_violet_on">#22005D</color>
+    <color name="folder_tone_violet_swatch">#6A4FBE</color>
+    <color name="folder_tone_teal">#BFEDEB</color>
+    <color name="folder_tone_teal_on">#00201F</color>
+    <color name="folder_tone_teal_swatch">#0E6B69</color>
+    <color name="folder_tone_coral">#FFDAD3</color>
+    <color name="folder_tone_coral_on">#3A0B00</color>
+    <color name="folder_tone_coral_swatch">#AE4429</color>
+    <color name="folder_tone_amber">#FFDF9E</color>
+    <color name="folder_tone_amber_on">#261A00</color>
+    <color name="folder_tone_amber_swatch">#7A5900</color>
+    <color name="folder_tone_blue">#D6E3FF</color>
+    <color name="folder_tone_blue_on">#001B3E</color>
+    <color name="folder_tone_blue_swatch">#2F5FA8</color>
+    <color name="folder_tone_green">#C8EFC0</color>
+    <color name="folder_tone_green_on">#002204</color>
+    <color name="folder_tone_green_swatch">#2E6B30</color>
+</resources>

@@ -22,7 +22,7 @@ import android.content.SharedPreferences;
 public final class FolderColorStore {
 
     public static final int DEFAULT = 0;
-    public static final int COUNT = 5;
+    public static final int COUNT = 7;
 
     private static final String PREFS_NAME = "launcher_folder_colors";
 
