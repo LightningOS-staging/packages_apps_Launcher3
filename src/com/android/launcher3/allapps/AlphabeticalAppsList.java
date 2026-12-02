@@ -47,6 +47,7 @@ import com.android.launcher3.views.ActivityContext;
 
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -116,6 +117,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private int mNumAppRowsInAdapter;
     private Predicate<ItemInfo> mItemFilter;
     private boolean mLockedOnly = false;
+    @Nullable private Map<String, Long> mRecentUsage;
 
     public AlphabeticalAppsList(ActivityContext activityContext, @Nullable AllAppsStore appsStore,
             WorkProfileManager workProfileManager, PrivateProfileManager privateProfileManager) {
@@ -152,6 +154,14 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
             return;
         }
         mLockedOnly = lockedOnly;
+        onAppsUpdated();
+    }
+
+    public void setRecentUsage(@Nullable Map<String, Long> recentUsage) {
+        if (mRecentUsage == null && recentUsage == null) {
+            return;
+        }
+        mRecentUsage = recentUsage;
         onAppsUpdated();
     }
 
@@ -271,7 +281,16 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
                     mActivityContext.asContext());
             appSteam = appSteam.filter(info -> trust.isPackageProtected(info.getTargetPackage()));
         }
-        appSteam = appSteam.sorted(mAppNameComparator);
+        final Map<String, Long> recentUsage = mRecentUsage;
+        if (recentUsage != null && !hasSearchResults()) {
+            appSteam = appSteam
+                    .filter(info -> recentUsage.containsKey(info.getTargetPackage()))
+                    .sorted(Comparator.comparingLong(
+                            (AppInfo info) -> -recentUsage.get(info.getTargetPackage()))
+                            .thenComparing(mAppNameComparator));
+        } else {
+            appSteam = appSteam.sorted(mAppNameComparator);
+        }
         privateAppStream = privateAppStream.sorted(mAppNameComparator);
 
         // As a special case for some languages (currently only Simplified Chinese), we may need to

@@ -16,7 +16,14 @@
 
 package com.android.launcher3.lock;
 
+import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
+import static com.android.launcher3.util.Executors.UI_HELPER_EXECUTOR;
+
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
@@ -27,17 +34,25 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.R;
+import com.android.launcher3.allapps.AlphabeticalAppsList;
 import com.android.launcher3.allapps.FloatingHeaderRow;
 import com.android.launcher3.allapps.FloatingHeaderView;
 import com.android.launcher3.anim.AlphaUpdateListener;
 import com.android.launcher3.views.ActivityContext;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class LockChipsRow extends LinearLayout implements FloatingHeaderRow {
+
+    private static final long RECENT_WINDOW_MS = 24 * 60 * 60 * 1000L;
 
     private final ActivityContext mActivityContext;
     private final TextView mAllChip;
+    private final TextView mRecentChip;
     private final TextView mLockedChip;
     private FloatingHeaderView mParent;
+    private int mRecentRequest;
 
     public LockChipsRow(@NonNull Context context) {
         this(context, null);
@@ -50,24 +65,36 @@ public class LockChipsRow extends LinearLayout implements FloatingHeaderRow {
         setGravity(Gravity.CENTER_VERTICAL);
         int pad = getResources().getDimensionPixelSize(R.dimen.lock_chip_row_padding);
         setPadding(pad, 0, pad, 0);
-        mAllChip = createChip(R.string.lock_chip_all);
-        mLockedChip = createChip(R.string.lock_chip_locked);
+
+        mAllChip = createChip(R.string.lock_chip_all, R.drawable.ic_ls_apps);
+        mRecentChip = createChip(R.string.drawer_chip_recent, R.drawable.ic_ls_schedule);
+        mLockedChip = createChip(R.string.lock_chip_locked, R.drawable.ic_ls_lock);
         mAllChip.setSelected(true);
-        mAllChip.setOnClickListener(v -> select(false));
+        mAllChip.setOnClickListener(v -> selectAll());
+        mRecentChip.setOnClickListener(v -> selectRecent());
         mLockedChip.setOnClickListener(v -> LockPrompt.authenticate(getContext(),
-                getContext().getString(R.string.lock_chip_locked), () -> select(true)));
+                getContext().getString(R.string.lock_chip_locked), this::selectLocked));
         addView(mAllChip);
+        addView(mRecentChip);
         addView(mLockedChip);
-        updateVisibility();
+        updateLockedChip();
     }
 
-    private TextView createChip(int labelRes) {
+    private TextView createChip(int labelRes, int iconRes) {
         TextView chip = new TextView(getContext());
         chip.setText(labelRes);
         chip.setTextSize(14);
         chip.setGravity(Gravity.CENTER);
         chip.setBackgroundResource(R.drawable.bg_drawer_chip);
-        chip.setTextColor(getContext().getColor(R.color.materialColorOnSurfaceVariant));
+        ColorStateList content = getContext().getColorStateList(R.color.drawer_chip_content);
+        chip.setTextColor(content);
+        Drawable icon = getContext().getDrawable(iconRes).mutate();
+        int iconSize = getResources().getDimensionPixelSize(R.dimen.drawer_chip_icon_size);
+        icon.setBounds(0, 0, iconSize, iconSize);
+        chip.setCompoundDrawablesRelative(icon, null, null, null);
+        chip.setCompoundDrawableTintList(content);
+        chip.setCompoundDrawablePadding(
+                getResources().getDimensionPixelSize(R.dimen.drawer_chip_icon_padding));
         int horizontal = getResources().getDimensionPixelSize(R.dimen.lock_chip_horizontal_padding);
         chip.setPadding(horizontal, 0, horizontal, 0);
         LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT,
@@ -77,25 +104,80 @@ public class LockChipsRow extends LinearLayout implements FloatingHeaderRow {
         return chip;
     }
 
-    private void select(boolean lockedOnly) {
-        mAllChip.setSelected(!lockedOnly);
-        mLockedChip.setSelected(lockedOnly);
-        mActivityContext.getAppsView().getPersonalAppList().setLockedOnly(lockedOnly);
+    private void setSelectedChip(TextView selected) {
+        mAllChip.setSelected(selected == mAllChip);
+        mRecentChip.setSelected(selected == mRecentChip);
+        mLockedChip.setSelected(selected == mLockedChip);
     }
 
-    private void updateVisibility() {
+    private void selectAll() {
+        mRecentRequest++;
+        setSelectedChip(mAllChip);
+        AlphabeticalAppsList list = mActivityContext.getAppsView().getPersonalAppList();
+        list.setRecentUsage(null);
+        list.setLockedOnly(false);
+    }
+
+    private void selectLocked() {
+        mRecentRequest++;
+        setSelectedChip(mLockedChip);
+        AlphabeticalAppsList list = mActivityContext.getAppsView().getPersonalAppList();
+        list.setRecentUsage(null);
+        list.setLockedOnly(true);
+    }
+
+    private void selectRecent() {
+        setSelectedChip(mRecentChip);
+        final int request = ++mRecentRequest;
+        final Context context = getContext().getApplicationContext();
+        UI_HELPER_EXECUTOR.execute(() -> {
+            Map<String, Long> usage = queryRecentUsage(context);
+            MAIN_EXECUTOR.execute(() -> {
+                if (request != mRecentRequest) {
+                    return;
+                }
+                AlphabeticalAppsList list =
+                        mActivityContext.getAppsView().getPersonalAppList();
+                list.setLockedOnly(false);
+                list.setRecentUsage(usage);
+            });
+        });
+    }
+
+    private static Map<String, Long> queryRecentUsage(Context context) {
+        Map<String, Long> usage = new HashMap<>();
+        UsageStatsManager manager = context.getSystemService(UsageStatsManager.class);
+        if (manager == null) {
+            return usage;
+        }
+        long now = System.currentTimeMillis();
+        String self = context.getPackageName();
+        try {
+            for (UsageStats stats : manager.queryAndAggregateUsageStats(
+                    now - RECENT_WINDOW_MS, now).values()) {
+                if (stats.getTotalTimeInForeground() > 0
+                        && stats.getLastTimeUsed() >= now - RECENT_WINDOW_MS
+                        && !self.equals(stats.getPackageName())) {
+                    usage.put(stats.getPackageName(), stats.getLastTimeUsed());
+                }
+            }
+        } catch (SecurityException e) {
+            usage.clear();
+        }
+        return usage;
+    }
+
+    private void updateLockedChip() {
         boolean configured = new LockStore(getContext()).isConfigured();
-        setVisibility(configured ? VISIBLE : GONE);
+        mLockedChip.setVisibility(configured ? VISIBLE : GONE);
     }
 
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        updateVisibility();
-        if (getVisibility() == GONE) {
-            mActivityContext.getAppsView().getPersonalAppList().setLockedOnly(false);
-            mAllChip.setSelected(true);
-            mLockedChip.setSelected(false);
+        updateLockedChip();
+        if (mLockedChip.getVisibility() == GONE && mLockedChip.isSelected()) {
+            selectAll();
         }
         if (mParent != null) {
             mParent.onHeightUpdated();
