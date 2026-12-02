@@ -12,6 +12,10 @@
         launcher:lsTone="recents"
         launcher:lsShape="@drawable/ls_shape_squircle" />
 
+    <com.android.launcher3.settings.LightningRecentsStylePreference
+        android:key="pref_recents_style"
+        launcher:lsTone="recents" />
+
     <PreferenceCategory
         android:title="@string/general_category_title">
 

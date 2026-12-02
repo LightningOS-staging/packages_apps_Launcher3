@@ -27,6 +27,8 @@
     <color name="ls_icons_on_container">#331100</color>
     <color name="ls_icons_accent">#A0480F</color>
     <color name="ls_icons_on_accent">#FFFFFF</color>
+    <color name="ls_recents_stage">#3B4250</color>
+    <color name="ls_recents_card">#FFFFFF</color>
     <color name="ls_recents_container">#FFDAD3</color>
     <color name="ls_recents_on_container">#3A0B00</color>
     <color name="ls_recents_accent">#AE4429</color>

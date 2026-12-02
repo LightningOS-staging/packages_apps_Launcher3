@@ -24,5 +24,10 @@
     <string name="ls_tweak_blur">Drawer blur</string>
     <string name="ls_tweak_labels">Home labels</string>
     <string name="ls_on">On</string>
+    <string name="ls_recents_style_label">Recents style</string>
+    <string name="ls_recents_regular">Regular</string>
+    <string name="ls_recents_regular_summary">Swipe sideways through apps</string>
+    <string name="ls_recents_stack">Card stack</string>
+    <string name="ls_recents_stack_summary">Cards overlap like a deck</string>
     <string name="ls_off">Off</string>
 </resources>

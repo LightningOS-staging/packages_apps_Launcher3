@@ -404,6 +404,8 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
         @JvmField val HOME_GLANCE = backedUpItem("pref_home_glance", true)
 
+        @JvmField val RECENTS_STYLE = backedUpItem("pref_recents_style", "regular")
+
         @JvmStatic
         fun isDockSearchEnabled(context: Context): Boolean {
             if (isHotseatQsbEnabled(context)) {
