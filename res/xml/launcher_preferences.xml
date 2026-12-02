@@ -26,6 +26,14 @@
         launcher:lsTone="launcher"
         launcher:lsShape="@drawable/ls_shape_clover" />
 
+    <com.android.launcher3.settings.LightningGridPreference
+        android:key="ls_grid" />
+
+    <com.android.launcher3.settings.LightningShapePreference
+        android:key="ls_shapes" />
+
+    <com.android.launcher3.settings.LightningTweaksPreference
+        android:key="ls_tweaks" />
 
     <com.android.launcher3.settings.LightningLabelPreference
         android:key="ls_more_label"
