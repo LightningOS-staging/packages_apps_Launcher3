@@ -217,6 +217,7 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
                     screen.removePreference(preference);
                 }
             }
+            positionRows(screen);
 
             // If the target preference is not in the current preference screen, find the parent
             // preference screen that contains the target preference and set it as the preference
@@ -239,6 +240,23 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
             }
         }
 
+
+        private static void positionRows(PreferenceGroup group) {
+            final int count = group.getPreferenceCount();
+            int index = 0;
+            for (int i = 0; i < count; i++) {
+                final Preference preference = group.getPreference(i);
+                if (!(preference instanceof LightningRowPreference)) {
+                    index = 0;
+                    continue;
+                }
+                final boolean first = index == 0;
+                final boolean last = i == count - 1
+                        || !(group.getPreference(i + 1) instanceof LightningRowPreference);
+                ((LightningRowPreference) preference).setPosition(index, first, last);
+                index++;
+            }
+        }
 
         private boolean isKeyInPreferenceGroup(String targetKey, PreferenceGroup parent) {
             for (int i = 0; i < parent.getPreferenceCount(); i++) {

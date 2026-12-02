@@ -26,59 +26,69 @@
         launcher:lsTone="launcher"
         launcher:lsShape="@drawable/ls_shape_clover" />
 
-    <Preference
+
+    <com.android.launcher3.settings.LightningLabelPreference
+        android:key="ls_more_label"
+        android:title="@string/ls_more_label" />
+
+    <com.android.launcher3.settings.LightningRowPreference
         android:key="pref_icon_badging"
         android:title="@string/icons_category_title"
         android:summary="@string/icons_category_summary"
-        android:icon="@drawable/ic_homepage_icons">
+        android:icon="@drawable/ic_ls_interests"
+        launcher:lsTone="icons">
     <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsIcons" />
-    </Preference>
+    </com.android.launcher3.settings.LightningRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LightningRowPreference
         android:key="pref_add_icon_to_home"
         android:title="@string/home_category_title"
         android:summary="@string/home_category_summary"
-        android:icon="@drawable/ic_homepage_homescreen">
+        android:icon="@drawable/ic_ls_home"
+        launcher:lsTone="home">
     <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsHomescreen" />
-    </Preference>
+    </com.android.launcher3.settings.LightningRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LightningRowPreference
         android:key="app_drawer"
         android:title="@string/app_drawer_category_title"
         android:summary="@string/app_drawer_category_summary"
-        android:icon="@drawable/ic_homepage_appdrawer">
+        android:icon="@drawable/ic_ls_apps"
+        launcher:lsTone="drawer">
     <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsAppDrawer" />
-    </Preference>
+    </com.android.launcher3.settings.LightningRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LightningRowPreference
         android:key="recents"
         android:title="@string/recents_category_title"
         android:summary="@string/recents_category_summary"
-        android:icon="@drawable/ic_homepage_recents">
+        android:icon="@drawable/ic_ls_view_carousel"
+        launcher:lsTone="recents">
     <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsRecents" />
-    </Preference>
+    </com.android.launcher3.settings.LightningRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LightningRowPreference
         android:key="pref_fixed_landscape_mode"
         android:title="@string/misc_category_title"
         android:summary="@string/misc_category_summary"
-        android:icon="@drawable/ic_homepage_misc">
+        android:icon="@drawable/ic_ls_tune"
+        launcher:lsTone="misc">
     <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsMisc" />
-    </Preference>
+    </com.android.launcher3.settings.LightningRowPreference>
 
 </androidx.preference.PreferenceScreen>
