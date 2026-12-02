@@ -4,6 +4,14 @@
     xmlns:launcher="http://schemas.android.com/apk/res-auto"
     xmlns:settings="http://schemas.android.com/apk/res/com.android.launcher3">
 
+    <com.android.launcher3.settings.LightningHeaderPreference
+        android:key="ls_header"
+        android:title="@string/recents_category_title"
+        android:summary="@string/ls_recents_summary"
+        android:icon="@drawable/ic_ls_view_carousel"
+        launcher:lsTone="recents"
+        launcher:lsShape="@drawable/ls_shape_squircle" />
+
     <PreferenceCategory
         android:title="@string/general_category_title">
 

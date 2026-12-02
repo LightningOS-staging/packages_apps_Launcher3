@@ -19,6 +19,14 @@
     xmlns:launcher="http://schemas.android.com/apk/res-auto"
     xmlns:settings="http://schemas.android.com/apk/res/com.android.launcher3">
 
+    <com.android.launcher3.settings.LightningHeaderPreference
+        android:key="ls_header"
+        android:title="@string/overscroll_settings_title"
+        android:summary="@string/overscroll_settings_summary"
+        android:icon="@drawable/ic_ls_swipe"
+        launcher:lsTone="motion"
+        launcher:lsShape="@drawable/ls_shape_clover" />
+
     <com.android.launcher3.settings.preferences.CustomSeekBarPreference
         android:key="pref_overscroll_stiffness"
         android:title="@string/overscroll_stiffness_title"

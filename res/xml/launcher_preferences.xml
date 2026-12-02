@@ -15,7 +15,16 @@
 -->
 
 <androidx.preference.PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:launcher="http://schemas.android.com/apk/res-auto">
+
+    <com.android.launcher3.settings.LightningHeaderPreference
+        android:key="ls_header"
+        android:title="@string/ls_launcher_title"
+        android:summary="@string/ls_launcher_summary"
+        android:icon="@drawable/ic_ls_home"
+        launcher:lsTone="launcher"
+        launcher:lsShape="@drawable/ls_shape_clover" />
 
     <Preference
         android:key="pref_icon_badging"
