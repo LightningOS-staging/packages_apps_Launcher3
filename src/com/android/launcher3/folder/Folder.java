@@ -37,7 +37,6 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.appwidget.AppWidgetHostView;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -230,6 +229,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     protected LinearLayout mFooter;
     private ImageButton mLockButton;
     private ImageButton mColorButton;
+    private FolderColorSwatches mSwatches;
     private final int mDefaultBackgroundColor;
     private int mFooterHeight;
 
@@ -349,6 +349,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mFooterHeight = dp.getFolderProfile().getFooterHeightPx();
         mFolderName = findViewById(R.id.folder_name);
         mColorButton = findViewById(R.id.folder_color);
+        mSwatches = findViewById(R.id.folder_swatches);
         if (mColorButton != null) {
             mColorButton.setOnClickListener(v -> showColorPicker());
         }
@@ -657,22 +658,29 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     }
 
     private void showColorPicker() {
-        if (mInfo == null) {
+        if (mInfo == null || mSwatches == null) {
+            return;
+        }
+        if (mSwatches.getVisibility() == VISIBLE) {
+            hideColorPicker();
             return;
         }
         FolderColorStore store = new FolderColorStore(getContext());
-        String[] names = new String[FOLDER_COLOR_NAMES.length];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = getContext().getString(FOLDER_COLOR_NAMES[i]);
-        }
-        new AlertDialog.Builder(getContext())
-                .setTitle(R.string.folder_color_action)
-                .setSingleChoiceItems(names, store.get(mInfo.id), (dialog, which) -> {
-                    store.set(mInfo.id, which);
+        mSwatches.bind(store.get(mInfo.id), mFolderName.getCurrentTextColor(),
+                mDefaultBackgroundColor, index -> {
+                    store.set(mInfo.id, index);
                     applyFolderColor();
-                    dialog.dismiss();
-                })
-                .show();
+                    hideColorPicker();
+                });
+        mFolderName.setVisibility(GONE);
+        mSwatches.setVisibility(VISIBLE);
+    }
+
+    private void hideColorPicker() {
+        if (mSwatches != null && mSwatches.getVisibility() != GONE) {
+            mSwatches.setVisibility(GONE);
+            mFolderName.setVisibility(VISIBLE);
+        }
     }
 
     private void toggleLock() {
@@ -705,6 +713,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
+        hideColorPicker();
         applyFolderColor();
         updateLockButton();
         mFromTitle = info.title;
@@ -1129,6 +1138,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     }
 
     private void closeComplete(boolean wasAnimated) {
+        hideColorPicker();
         mIsOpen = false;
         mBlurBackgroundHelper.folderCloseComplete();
 

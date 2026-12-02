@@ -53,6 +53,13 @@
             android:textColorHighlight="?android:attr/colorControlHighlight"
             android:textColorHint="?attr/folderHintTextColor"/>
 
+        <com.android.launcher3.folder.FolderColorSwatches
+            android:id="@+id/folder_swatches"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/folder_color"
             android:layout_width="@dimen/folder_arrow_touchbox_length"
