@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <declare-styleable name="LightningSettingsTone">
+        <attr name="lsTone" format="enum">
+            <enum name="launcher" value="0" />
+            <enum name="home" value="1" />
+            <enum name="drawer" value="2" />
+            <enum name="icons" value="3" />
+            <enum name="recents" value="4" />
+            <enum name="misc" value="5" />
+            <enum name="motion" value="6" />
+        </attr>
+        <attr name="lsShape" format="reference" />
+    </declare-styleable>
+</resources>

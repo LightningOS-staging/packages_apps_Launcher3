@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ls_kicker" translatable="false">LightningOS</string>
+    <string name="ls_launcher_title">Launcher</string>
+    <string name="ls_launcher_summary">Home screen, drawer and icons</string>
+    <string name="ls_home_summary">Grid, labels and wallpaper</string>
+    <string name="ls_drawer_summary">Search, pinned row and blur</string>
+    <string name="ls_icons_summary">Shape, icon pack and badges</string>
+    <string name="ls_recents_summary">Clear all, memory and actions</string>
+    <string name="ls_misc_summary">Lock, suggestions and restart</string>
+    <string name="ls_back">Back</string>
+    <string name="ls_grid_label">Grid</string>
+    <string name="ls_grid_size"><xliff:g id="columns">%1$d</xliff:g> × <xliff:g id="rows">%2$d</xliff:g></string>
+    <string name="ls_grid_hint">Columns × rows</string>
+    <string name="ls_icon_shape_label">Icon shape</string>
+    <string name="ls_quick_tweaks_label">Quick tweaks</string>
+    <string name="ls_more_label">More</string>
+    <string name="ls_tweak_themed">Themed icons</string>
+    <string name="ls_tweak_dock">Dock background</string>
+    <string name="ls_tweak_blur">Drawer blur</string>
+    <string name="ls_tweak_labels">Home labels</string>
+    <string name="ls_on">On</string>
+    <string name="ls_off">Off</string>
+</resources>

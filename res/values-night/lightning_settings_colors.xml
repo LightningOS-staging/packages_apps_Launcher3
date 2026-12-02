@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <color name="ls_bg">#111318</color>
+    <color name="ls_surface">#1D2026</color>
+    <color name="ls_container">#24272E</color>
+    <color name="ls_container_high">#2E3138</color>
+    <color name="ls_on_surface">#E2E2E9</color>
+    <color name="ls_on_surface_variant">#C4C6D0</color>
+    <color name="ls_back_bg">#38000000</color>
+    <color name="ls_launcher_container">#4B3291</color>
+    <color name="ls_launcher_on_container">#EBDDFF</color>
+    <color name="ls_launcher_accent">#D3BBFF</color>
+    <color name="ls_launcher_on_accent">#22005D</color>
+    <color name="ls_home_container">#1F3A64</color>
+    <color name="ls_home_on_container">#D6E3FF</color>
+    <color name="ls_home_accent">#A9C7FF</color>
+    <color name="ls_home_on_accent">#001B3E</color>
+    <color name="ls_drawer_container">#0F4A48</color>
+    <color name="ls_drawer_on_container">#BFEDEB</color>
+    <color name="ls_drawer_accent">#7FD4D1</color>
+    <color name="ls_drawer_on_accent">#00201F</color>
+    <color name="ls_icons_container">#6B2C06</color>
+    <color name="ls_icons_on_container">#FFDBC9</color>
+    <color name="ls_icons_accent">#FFB68E</color>
+    <color name="ls_icons_on_accent">#331100</color>
+    <color name="ls_recents_container">#6E2512</color>
+    <color name="ls_recents_on_container">#FFDAD3</color>
+    <color name="ls_recents_accent">#FFB4A2</color>
+    <color name="ls_recents_on_accent">#3A0B00</color>
+    <color name="ls_misc_container">#36485A</color>
+    <color name="ls_misc_on_container">#D9E3EE</color>
+    <color name="ls_misc_accent">#B6C8DB</color>
+    <color name="ls_misc_on_accent">#121C26</color>
+    <color name="ls_motion_container">#363C8F</color>
+    <color name="ls_motion_on_container">#E0E0FF</color>
+    <color name="ls_motion_accent">#BFC1FF</color>
+    <color name="ls_motion_on_accent">#141758</color>
+</resources>
