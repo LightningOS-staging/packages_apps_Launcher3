@@ -625,4 +625,5 @@
     <dimen name="drawer_search_menu_inset">8dp</dimen>
     <dimen name="drawer_search_menu_elevation">6dp</dimen>
     <dimen name="drawer_search_menu_offset">8dp</dimen>
+    <dimen name="drawer_sheet_corner_radius">36dp</dimen>
 </resources>
