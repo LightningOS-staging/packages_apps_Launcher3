@@ -26,6 +26,8 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Space
 import androidx.annotation.CallSuper
 import androidx.annotation.LayoutRes
 import com.android.launcher3.BubbleTextView
@@ -45,7 +47,6 @@ import com.android.launcher3.util.ShortcutUtil
 import com.android.launcher3.views.ActivityContext
 import java.util.Optional
 import java.util.stream.Collectors
-import kotlin.math.max
 
 /**
  * A container for shortcuts to deep links associated with an app.
@@ -77,7 +78,6 @@ private constructor(
 
     private var containerWidth: Int = resources.getDimensionPixelSize(R.dimen.bg_popup_item_width)
     private var deepShortcutContainer: ViewGroup? = null
-    private var currentHeight = 0f
 
     var itemDragHandler: PopupItemDragHandler? = null
         private set
@@ -174,14 +174,9 @@ private constructor(
     ) {
         containerWidth = resources.getDimensionPixelSize(R.dimen.bg_popup_item_width)
 
+        val actionsHeight = addSystemShortcutActions(systemShortcuts)
         if (deepShortcutCount > 0) {
-            addAllShortcuts(deepShortcutCount, systemShortcuts)
-        } else if (systemShortcuts.isNotEmpty()) {
-            addSystemShortcuts(
-                systemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
+            addDeepShortcuts(deepShortcutCount, actionsHeight)
         }
         show()
         loadAppShortcuts(itemInfo)
@@ -218,71 +213,6 @@ private constructor(
     }
 
     /**
-     * Adds any Deep Shortcuts, System Shortcuts and the Widget Shortcut to their respective
-     * containers
-     *
-     * @param deepShortcutCount number of DeepShortcutView instances
-     * @param systemShortcuts List of SystemShortcuts
-     */
-    private fun addAllShortcuts(deepShortcutCount: Int, systemShortcuts: List<SystemShortcut<*>>) {
-        if (deepShortcutCount + systemShortcuts.size <= SHORTCUT_COLLAPSE_THRESHOLD) {
-            // add all system shortcuts including widgets shortcut to same container
-            addSystemShortcuts(
-                systemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
-            val startingHeight = ((shortcutHeight * systemShortcuts.size) + mChildContainerMargin)
-            addDeepShortcuts(deepShortcutCount, startingHeight)
-            return
-        }
-
-        currentHeight = shortcutHeight + mChildContainerMargin
-
-        collapseEligibleSystemShortcutsIfOverThreshold(systemShortcuts)
-        addDeepShortcuts(deepShortcutCount, currentHeight)
-    }
-
-    /**
-     * If the total amount of shortcuts is over threshold, we collapse the shortcuts that are
-     * eligible to be collapsible, and make sure the non-collapsible ones get their own container.
-     *
-     * @param systemShortcuts List of SystemShortcuts
-     */
-    private fun collapseEligibleSystemShortcutsIfOverThreshold(
-        systemShortcuts: List<SystemShortcut<*>>
-    ) {
-        val collapsibleSystemShortcuts = getCollapsibleSystemShortcuts(systemShortcuts)
-        // If total shortcuts over threshold, collapse system shortcuts to single row
-        addSystemShortcutsIconsOnly(collapsibleSystemShortcuts)
-        // May need to recalculate row width
-        containerWidth =
-            max(
-                    containerWidth.toDouble(),
-                    (collapsibleSystemShortcuts.size *
-                            resources.getDimensionPixelSize(
-                                R.dimen.system_shortcut_header_icon_touch_size
-                            ))
-                        .toDouble(),
-                )
-                .toInt()
-        val nonCollapsibleSystemShortcuts =
-            systemShortcuts
-                .stream()
-                .filter { shortcut: SystemShortcut<*> -> !shortcut.mIsCollapsible }
-                .toList()
-        if (nonCollapsibleSystemShortcuts.isNotEmpty()) {
-            addSystemShortcuts(
-                nonCollapsibleSystemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
-            currentHeight +=
-                ((shortcutHeight * nonCollapsibleSystemShortcuts.size) + mChildContainerMargin)
-        }
-    }
-
-    /**
      * Inflates the given systemShortcutContainerLayout as a container, and populates with the
      * systemShortcuts as views using the systemShortcutLayout
      *
@@ -310,30 +240,42 @@ private constructor(
         }
     }
 
-    private fun addSystemShortcutsIconsOnly(systemShortcuts: List<SystemShortcut<*>>) {
+    private fun addSystemShortcutActions(systemShortcuts: List<SystemShortcut<*>>): Float {
         if (systemShortcuts.isEmpty()) {
-            return
+            return 0f
         }
-
-        systemShortcutContainer = inflateAndAdd(R.layout.system_shortcut_icons_container, this)
-
+        val container =
+            inflateAndAdd<LinearLayout>(R.layout.system_shortcut_actions_container, this)
+        systemShortcutContainer = container
+        widgetContainer = container
+        var row: LinearLayout? = null
         for (i in systemShortcuts.indices) {
-            @LayoutRes var shortcutIconLayout = R.layout.system_shortcut_icon_only
-            var shouldAppendSpacer = true
-
-            if (i == 0) {
-                shortcutIconLayout = R.layout.system_shortcut_icon_only_start
-            } else if (i == systemShortcuts.size - 1) {
-                shortcutIconLayout = R.layout.system_shortcut_icon_only_end
-                shouldAppendSpacer = false
+            if (i % ACTIONS_PER_ROW == 0) {
+                row = LinearLayout(context)
+                row.orientation = LinearLayout.HORIZONTAL
+                container.addView(
+                    row,
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
             }
             initializeSystemShortcut(
-                shortcutIconLayout,
-                systemShortcutContainer,
+                R.layout.system_shortcut_action,
+                row,
                 systemShortcuts[i],
-                shouldAppendSpacer,
+                false,
             )
         }
+        val remainder = systemShortcuts.size % ACTIONS_PER_ROW
+        if (remainder != 0) {
+            repeat(ACTIONS_PER_ROW - remainder) {
+                row?.addView(Space(context), LinearLayout.LayoutParams(0, 0, 1f))
+            }
+        }
+        val rows = (systemShortcuts.size + ACTIONS_PER_ROW - 1) / ACTIONS_PER_ROW
+        return shortcutHeight * rows * 1.5f + mChildContainerMargin
     }
 
     /**
@@ -401,6 +343,12 @@ private constructor(
                     )
             }
             info.setIconAndLabelFor(shortcutView.iconView, shortcutView.bubbleText)
+        } else if (view.id == R.id.system_shortcut_action) {
+            info.setIconAndLabelFor(
+                view.findViewById(R.id.system_shortcut_action_icon),
+                view.findViewById(R.id.system_shortcut_action_label),
+            )
+            view.contentDescription = view.context.getText(info.labelResId)
         } else if (view is ImageView) {
             // System shortcut is just an icon
             info.setIconAndContentDescriptionFor(view)
@@ -413,7 +361,7 @@ private constructor(
     }
 
     companion object {
-        private const val SHORTCUT_COLLAPSE_THRESHOLD = 6
+        private const val ACTIONS_PER_ROW = 3
 
         /** Returns true if we can show the container. */
         @Deprecated("Left here since some dependent projects are using this method")
@@ -463,21 +411,6 @@ private constructor(
                 .filter { shortcut: SystemShortcut<*>? -> shortcut is SystemShortcut.Widgets<*> }
                 .map { it as SystemShortcut.Widgets }
                 .findFirst()
-        }
-
-        /**
-         * Returns list of [systemShortcuts] without the non-collapsible shortcuts.
-         *
-         * @param systemShortcuts list of SystemShortcuts to filter from.
-         * @return systemShortcuts without the Widgets Shortcut.
-         */
-        private fun getCollapsibleSystemShortcuts(
-            systemShortcuts: List<SystemShortcut<*>>
-        ): List<SystemShortcut<*>> {
-            return systemShortcuts
-                .stream()
-                .filter { shortcut: SystemShortcut<*> -> shortcut.mIsCollapsible }
-                .collect(Collectors.toList())
         }
 
         /**

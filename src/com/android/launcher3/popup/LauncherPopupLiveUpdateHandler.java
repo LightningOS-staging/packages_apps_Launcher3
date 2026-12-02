@@ -40,6 +40,12 @@ public class LauncherPopupLiveUpdateHandler extends PopupLiveUpdateHandler<Launc
             if (systemShortcutView.getTag() instanceof SystemShortcut.Widgets) {
                 return systemShortcutView;
             }
+            if (systemShortcutView instanceof ViewGroup group) {
+                View nested = getWidgetsView(group);
+                if (nested != null) {
+                    return nested;
+                }
+            }
         }
         return null;
     }
@@ -90,7 +96,7 @@ public class LauncherPopupLiveUpdateHandler extends PopupLiveUpdateHandler<Launc
             if (mPopupContainerWithArrow.getSystemShortcutContainer()
                     != mPopupContainerWithArrow
                     && mPopupContainerWithArrow.getWidgetContainer() != null) {
-                mPopupContainerWithArrow.getWidgetContainer().removeView(widgetsView);
+                ((ViewGroup) widgetsView.getParent()).removeView(widgetsView);
             } else {
                 mPopupContainerWithArrow.close(false);
                 mContext.getPopupControllerForAppIcons()

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <dimen name="popup_action_size">44dp</dimen>
+    <dimen name="popup_action_icon_size">22dp</dimen>
+    <dimen name="popup_action_padding">6dp</dimen>
+    <dimen name="popup_action_label_gap">6dp</dimen>
+    <dimen name="popup_action_label_side">4dp</dimen>
+    <dimen name="popup_action_label_size">12sp</dimen>
+</resources>
