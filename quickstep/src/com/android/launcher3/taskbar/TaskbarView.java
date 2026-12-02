@@ -59,6 +59,7 @@ import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.AnimatorListeners;
@@ -233,7 +234,7 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
         mTransientTaskbarMinWidth = resources.getDimension(R.dimen.transient_taskbar_min_width);
 
         // TODO: Disable touch events on QSB otherwise it can crash.
-        if (mActivityContext.getDeviceProfile().isHotseatQsbEnabled()) {
+        if (LauncherPrefs.isHotseatQsbEnabled(context)) {
             mQsb = LauncherComponentProvider.get(context).getQsbWidgetFactory().createView(this);
         } else {
             mQsb = null;

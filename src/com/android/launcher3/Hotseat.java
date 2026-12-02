@@ -44,6 +44,7 @@ import com.android.launcher3.dragndrop.SystemDragItemInfo;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+import com.android.launcher3.qsb.LightningDockSearch;
 import com.android.launcher3.util.HorizontalInsettableView;
 import com.android.launcher3.util.LauncherBindableItemsContainer.ItemOperator;
 import com.android.launcher3.util.MultiPropertyFactory;
@@ -110,8 +111,10 @@ public class Hotseat extends CellLayout implements Insettable {
     public Hotseat(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
 
-        if (Flags.enableQsbOnHotseat()) {
-            mQsb = LauncherComponentProvider.get(context).getQsbWidgetFactory().createView(this);
+        final boolean dockSearch = LauncherPrefs.isDockSearchEnabled(context);
+        if (Flags.enableQsbOnHotseat() || dockSearch) {
+            mQsb = dockSearch ? LightningDockSearch.inflate(this)
+                    : LauncherComponentProvider.get(context).getQsbWidgetFactory().createView(this);
             addView(mQsb);
             if (mQsb instanceof Reorderable qsbReorderable) {
                 mQsbTranslationX = qsbReorderable.getTranslateDelegate()

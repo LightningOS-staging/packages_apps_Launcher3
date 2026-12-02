@@ -7,4 +7,6 @@
     <string name="dock_search_hint">Search apps, web, settings</string>
     <string name="dock_search_voice">Voice search</string>
     <string name="dock_search_lens">Search with camera</string>
+    <string name="dock_search_pref_title">Search bar in dock</string>
+    <string name="dock_search_pref_summary">Show a search pill under the dock icons</string>
 </resources>

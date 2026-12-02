@@ -241,7 +241,8 @@ public class DeviceProfile {
                         : Configuration.ORIENTATION_PORTRAIT,
                 mDeviceProperties.createWindowBounds());
 
-        mIsHotseatQsbEnabled = LauncherPrefs.isHotseatQsbEnabled(context);
+        mIsHotseatQsbEnabled = LauncherPrefs.isHotseatQsbEnabled(context)
+                || LauncherPrefs.isDockSearchEnabled(context);
 
         final Resources res = context.getResources();
 

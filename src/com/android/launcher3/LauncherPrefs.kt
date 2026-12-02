@@ -400,6 +400,21 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
         @JvmField val SHOW_HOTSEAT_QSB = backedUpItem("pref_show_hotseat_qsb", false)
 
+        @JvmField val DOCK_SEARCH = backedUpItem("pref_dock_search", true)
+
+        @JvmStatic
+        fun isDockSearchEnabled(context: Context): Boolean {
+            if (isHotseatQsbEnabled(context)) {
+                return false
+            }
+
+            return try {
+                get(context).get(DOCK_SEARCH)
+            } catch (ignored: IllegalStateException) {
+                true
+            }
+        }
+
         @JvmStatic
         fun isHotseatQsbEnabled(context: Context): Boolean {
             if (!Flags.enableQsbOnHotseat()) {
