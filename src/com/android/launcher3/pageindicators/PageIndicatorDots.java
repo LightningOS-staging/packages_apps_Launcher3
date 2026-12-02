@@ -29,6 +29,7 @@ import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Handler;
@@ -68,6 +69,10 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
     private static final int ENTER_ANIMATION_DURATION = 400;
 
     private static final int HEIGHT_MULTIPLIER = 4;
+    private static final float ACTIVE_EXTRA = 2f;
+    private static final float WAVE_STROKE = 1.3f;
+    private static final float WAVE_AMPLITUDE = 0.55f;
+    private static final float WAVE_LENGTH = 4f;
 
     private static final int PAGE_INDICATOR_ALPHA = 255;
     private static final int DOT_ALPHA = 128;
@@ -75,6 +80,8 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
     private static final int VISIBLE_ALPHA = 255;
     private static final int INVISIBLE_ALPHA = 0;
     private Paint mPaginationPaint;
+    private final Paint mWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path mWavePath = new Path();
 
     // This value approximately overshoots to 1.5 times the original size.
     private static final float ENTER_ANIMATION_OVERSHOOT_TENSION = 4.9f;
@@ -422,7 +429,8 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
         int width = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY ?
                 MeasureSpec.getSize(widthMeasureSpec) :
                         // #ofGaps*gap_size + (#ofDots + 1 for double size dot)*dot_size
-                (int) (((mNumPages - 1) * mGapWidth) + ((1 + mNumPages) * mDotRadius * 2));
+                (int) (((mNumPages - 1) * mGapWidth)
+                        + ((ACTIVE_EXTRA + mNumPages) * mDotRadius * 2));
         int height = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
                 ? MeasureSpec.getSize(heightMeasureSpec)
                 : (int) (HEIGHT_MULTIPLIER * mDotRadius);
@@ -486,7 +494,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
             float diameter = 2 * mDotRadius;
             sTempRect.top = y - mDotRadius;
             sTempRect.bottom = y + mDotRadius;
-            sTempRect.left = x - diameter;
+            sTempRect.left = x - mDotRadius - diameter * ACTIVE_EXTRA / 2;
 
             float currentPosition = mCurrentPosition;
             float lastPosition = mLastPosition;
@@ -519,7 +527,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
                 mPaginationPaint.setAlpha(i == lastPosition ? alpha - alphaAdjustment
                         : i == finalPosition ? nonActiveAlpha + alphaAdjustment
                                 : nonActiveAlpha);
-                sTempRect.right = sTempRect.left + diameter + (diameter
+                sTempRect.right = sTempRect.left + diameter + (diameter * ACTIVE_EXTRA
                         * (i == lastPosition ? 1 - progress
                         : i == finalPosition ? progress : 0));
 
@@ -559,13 +567,41 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
                         invalidateOutline();
                     }
                 }
-                canvas.drawRoundRect(sTempRect, mDotRadius, mDotRadius, mPaginationPaint);
+                if (sTempRect.width() > diameter * 1.6f) {
+                    drawWave(canvas, sTempRect);
+                } else {
+                    canvas.drawRoundRect(sTempRect, mDotRadius, mDotRadius, mPaginationPaint);
+                }
 
                 sTempRect.left = x;
             }
         }
         // Reset the alpha so it doesn't become progressively more transparent each onDraw call
         mPaginationPaint.setAlpha(alpha);
+    }
+
+    private void drawWave(Canvas canvas, RectF rect) {
+        final float stroke = mDotRadius * WAVE_STROKE;
+        final float amplitude = mDotRadius * WAVE_AMPLITUDE;
+        final float wavelength = mDotRadius * WAVE_LENGTH;
+        final float left = rect.left + stroke / 2;
+        final float right = rect.right - stroke / 2;
+        final float centerY = rect.centerY();
+        final float step = Math.max(1f, mDotRadius / 4);
+        mWavePath.reset();
+        mWavePath.moveTo(left, centerY);
+        for (float px = left + step; px < right; px += step) {
+            mWavePath.lineTo(px, centerY - amplitude
+                    * (float) Math.sin(2 * Math.PI * (px - left) / wavelength));
+        }
+        mWavePath.lineTo(right, centerY - amplitude
+                * (float) Math.sin(2 * Math.PI * (right - left) / wavelength));
+        mWavePaint.set(mPaginationPaint);
+        mWavePaint.setStyle(Style.STROKE);
+        mWavePaint.setStrokeWidth(stroke);
+        mWavePaint.setStrokeCap(Paint.Cap.ROUND);
+        mWavePaint.setStrokeJoin(Paint.Join.ROUND);
+        canvas.drawPath(mWavePath, mWavePaint);
     }
 
     private static void scale(RectF rect, float factor) {
