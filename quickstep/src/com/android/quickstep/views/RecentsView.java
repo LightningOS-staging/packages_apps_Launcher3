@@ -140,6 +140,7 @@ import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.MotionEventsUtils;
 import com.android.launcher3.PagedView;
 import com.android.launcher3.R;
@@ -493,6 +494,8 @@ public abstract class RecentsView<
     private static final float SIGNIFICANT_MOVE_SCREEN_WIDTH_PERCENTAGE = 0.15f;
 
     private static final float FOREGROUND_SCRIM_TINT = 0.32f;
+    private static final String STACK_STYLE = "stack";
+    private static final float STACK_OVERLAP = 0.42f;
 
     protected final BaseContainerInterface<STATE_TYPE, ?> mContainerInterface;
     @Nullable
@@ -561,6 +564,8 @@ public abstract class RecentsView<
     private boolean mOverlayEnabled;
     protected boolean mFreezeViewVisibility;
     private boolean mOverviewGridEnabled;
+    private final boolean mStackLayout;
+    private final float mStackElevation;
     private boolean mOverviewFullscreenEnabled;
     private boolean mOverviewSelectEnabled;
 
@@ -866,6 +871,9 @@ public abstract class RecentsView<
     public RecentsView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setEnableFreeScroll(true);
+        mStackLayout = STACK_STYLE.equals(
+                LauncherPrefs.get(context).get(LauncherPrefs.RECENTS_STYLE));
+        mStackElevation = getResources().getDimension(R.dimen.recents_stack_elevation);
 
         mContainer = RecentsViewContainer.containerFromContext(context);
         mContainerInterface = mContainer.getContainerInterface();
@@ -2392,9 +2400,49 @@ public abstract class RecentsView<
         }
         int scroll = getPagedOrientationHandler().getPrimaryScroll(this);
         mClearAllButton.onRecentsViewScroll(scroll, mOverviewGridEnabled);
+        if (mStackLayout) {
+            updateStackProperties(scroll);
+        }
 
         // Clear all button alpha was set by the previous line.
         mActionsView.getIndexScrollAlpha().updateValue(1 - mClearAllButton.getScrollAlpha());
+    }
+
+    private void updateStackProperties(int scroll) {
+        final boolean active = !mOverviewGridEnabled && isPageScrollsInitialized()
+                && getPagedOrientationHandler().isLayoutNaturalToLauncher();
+        int newest = -1;
+        int oldest = -1;
+        if (active) {
+            for (int i = 0; i < getChildCount(); i++) {
+                if (getChildAt(i) instanceof TaskView) {
+                    if (newest < 0) {
+                        newest = i;
+                    }
+                    oldest = i;
+                }
+            }
+        }
+        final float olderSign = newest >= 0 && oldest != newest
+                ? Math.signum(mPageScrolls[oldest] - mPageScrolls[newest]) : 0;
+        final float pageSize = Math.max(1, mTaskWidth + mPageSpacing);
+        for (int i = 0; i < getChildCount(); i++) {
+            if (!(getChildAt(i) instanceof TaskView taskView)) {
+                continue;
+            }
+            float translation = 0;
+            float elevation = 0;
+            if (olderSign != 0) {
+                final float offset = mPageScrolls[i] - scroll;
+                final float depth = offset * olderSign;
+                if (depth > 0) {
+                    translation = -offset * (1 - STACK_OVERLAP);
+                }
+                elevation = mStackElevation / (1 + Math.max(0, depth) / pageSize);
+            }
+            taskView.setStackTranslationX(translation);
+            taskView.setElevation(elevation);
+        }
     }
 
     @Override
