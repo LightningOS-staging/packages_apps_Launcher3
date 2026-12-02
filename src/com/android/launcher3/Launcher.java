@@ -151,6 +151,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.os.BuildCompat;
 import androidx.window.embedding.RuleController;
 
@@ -1188,8 +1189,9 @@ public class Launcher extends StatefulActivity<LauncherState>
         mGlance = findViewById(R.id.home_glance);
 
         if (LauncherPrefs.SHOW_HOTSEAT_BG.get(this)) {
-            mHotseat.setBackgroundResource(R.drawable.bkg_appseat);
-            mHotseat.getBackground().setAlpha(LauncherPrefs.HOTSEAT_OPACITY.get(this) * 255 / 100);
+            int dock = getColor(R.color.appseat_color);
+            mHotseat.setDockBackground(ColorUtils.setAlphaComponent(dock,
+                    Color.alpha(dock) * LauncherPrefs.HOTSEAT_OPACITY.get(this) / 100));
         }
 
         // Setup the drag layer

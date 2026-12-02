@@ -22,4 +22,7 @@
     <dimen name="glance_separator">4dp</dimen>
     <dimen name="glance_separator_margin">10dp</dimen>
     <dimen name="glance_shadow_radius">3dp</dimen>
+    <dimen name="dock_pill_side_margin">12dp</dimen>
+    <dimen name="dock_pill_padding">12dp</dimen>
+    <dimen name="dock_pill_radius">40dp</dimen>
 </resources>

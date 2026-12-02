@@ -25,7 +25,11 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Resources;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -100,6 +104,10 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private final @Nullable View mQsb;
 
+    private final Paint mDockPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mDockRect = new RectF();
+    private boolean mDockBackground;
+
     public Hotseat(Context context) {
         this(context, null);
     }
@@ -132,6 +140,33 @@ public class Hotseat extends CellLayout implements Insettable {
         mIconsAlphaChannels.setUpdateVisibility(true);
         mIconsTranslationXFactory = new MultiPropertyFactory<>(getShortcutsAndWidgets(),
                 VIEW_TRANSLATE_X, ICONS_TRANSLATION_X_CHANNELS_COUNT, Float::sum);
+    }
+
+    public void setDockBackground(int color) {
+        mDockPaint.setColor(color);
+        mDockBackground = true;
+        invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        if (mDockBackground) {
+            final Resources res = getResources();
+            final float side = res.getDimension(R.dimen.dock_pill_side_margin);
+            final float pad = res.getDimension(R.dimen.dock_pill_padding);
+            final float radius = res.getDimension(R.dimen.dock_pill_radius);
+            final DeviceProfile dp = mActivity.getDeviceProfile();
+            if (dp.isVerticalBarLayout()) {
+                mDockRect.set(side, side, getWidth() - side, getHeight() - side);
+            } else {
+                final float bottom = mQsb != null && mQsb.getVisibility() != GONE
+                        ? mQsb.getBottom() - dp.getHotseatProfile().getQsbShadowHeight()
+                        : getHeight() - getPaddingBottom();
+                mDockRect.set(side, getPaddingTop() - pad, getWidth() - side, bottom + pad);
+            }
+            canvas.drawRoundRect(mDockRect, radius, radius, mDockPaint);
+        }
+        super.onDraw(canvas);
     }
 
     /** Provides translation X for hotseat icons for the channel. */
