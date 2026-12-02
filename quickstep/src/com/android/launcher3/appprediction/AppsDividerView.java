@@ -21,6 +21,7 @@ import static com.android.launcher3.util.OnboardingPrefs.ALL_APPS_VISITED_COUNT;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Path;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.text.Layout;
@@ -68,6 +69,10 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
     private boolean mIsScrolledOut = false;
 
     private final int[] mDividerSize;
+    private final int mLabelInset;
+    private final int mMarkSize;
+    private final int mMarkGap;
+    private final Path mMark = new Path();
 
     public AppsDividerView(Context context) {
         this(context, null);
@@ -86,7 +91,11 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
         };
 
         mStrokeColor = Themes.getAttrColor(context, R.attr.bottomSheetDragHandleColor);
-        mAllAppsLabelTextColor = context.getColor(R.color.materialColorOnSurface);
+        mAllAppsLabelTextColor = context.getColor(R.color.materialColorPrimary);
+        mLabelInset = getResources().getDimensionPixelSize(R.dimen.lock_chip_row_padding)
+                + getResources().getDimensionPixelSize(R.dimen.drawer_section_label_inset);
+        mMarkSize = getResources().getDimensionPixelSize(R.dimen.drawer_section_label_mark);
+        mMarkGap = getResources().getDimensionPixelSize(R.dimen.drawer_section_label_gap);
 
         mAccessibilityManager = AccessibilityManager.getInstance(context);
         setShowAllAppsLabel(!ALL_APPS_VISITED_COUNT.hasReachedMax(context));
@@ -140,10 +149,8 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
                 }
             }
 
-            if (mShowAllAppsLabel && sectionCount > 0) {
+            if (sectionCount > 0) {
                 dividerType = DividerType.ALL_APPS_LABEL;
-            } else if (sectionCount == 1) {
-                dividerType = DividerType.LINE;
             } else {
                 dividerType = DividerType.NONE;
             }
@@ -202,8 +209,20 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
                     mPaint);
         } else if (mDividerType == DividerType.ALL_APPS_LABEL) {
             Layout textLayout = getAllAppsLabelLayout();
-            int x = getWidth() / 2 - textLayout.getWidth() / 2;
+            boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             int y = getHeight() - getPaddingBottom() - textLayout.getHeight();
+            float half = mMarkSize / 2f;
+            float cx = rtl ? getWidth() - mLabelInset - half : mLabelInset + half;
+            float cy = y + textLayout.getHeight() / 2f;
+            mMark.reset();
+            mMark.moveTo(cx, cy - half);
+            mMark.lineTo(cx + half, cy);
+            mMark.lineTo(cx, cy + half);
+            mMark.lineTo(cx - half, cy);
+            mMark.close();
+            canvas.drawPath(mMark, mPaint);
+            int x = rtl ? getWidth() - mLabelInset - mMarkSize - mMarkGap - textLayout.getWidth()
+                    : mLabelInset + mMarkSize + mMarkGap;
             canvas.translate(x, y);
             textLayout.draw(canvas);
             canvas.translate(-x, -y);
@@ -213,15 +232,17 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
     private Layout getAllAppsLabelLayout() {
         if (mAllAppsLabelLayout == null) {
             mPaint.setAntiAlias(true);
-            mPaint.setTypeface(Typeface.create("variable-title-small", Typeface.NORMAL));
+            mPaint.setTypeface(Typeface.create("variable-title-small", Typeface.BOLD));
             mPaint.setTextSize(
-                    getResources().getDimensionPixelSize(R.dimen.all_apps_label_text_size));
+                    getResources().getDimensionPixelSize(R.dimen.drawer_section_label_text_size));
+            mPaint.setLetterSpacing(0.15f);
 
-            CharSequence allAppsLabelText = getResources().getText(R.string.all_apps_label);
+            CharSequence allAppsLabelText = getResources().getString(R.string.all_apps_label)
+                    .toUpperCase(getResources().getConfiguration().getLocales().get(0));
             mAllAppsLabelLayout = StaticLayout.Builder.obtain(
                             allAppsLabelText, 0, allAppsLabelText.length(), mPaint,
-                            Math.round(mPaint.measureText(allAppsLabelText.toString())))
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                            (int) Math.ceil(mPaint.measureText(allAppsLabelText.toString())))
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                     .setMaxLines(1)
                     .setIncludePad(true)
                     .build();
