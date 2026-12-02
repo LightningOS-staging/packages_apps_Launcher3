@@ -66,6 +66,7 @@ import com.android.launcher3.states.EditModeState;
 import com.android.launcher3.states.SpringLoadedState;
 import com.android.launcher3.states.StateAnimationConfig;
 import com.android.launcher3.util.DynamicResource;
+import com.android.launcher3.views.LightningGlanceView;
 import com.android.systemui.plugins.ResourceProvider;
 
 /**
@@ -156,6 +157,11 @@ public class WorkspaceStateTransitionAnimation {
         float workspacePageIndicatorAlpha = (elements & WORKSPACE_PAGE_INDICATOR) != 0 ? 1 : 0;
         propertySetter.setViewAlpha(mLauncher.getWorkspace().getPageIndicator(),
                 workspacePageIndicatorAlpha, workspaceFadeInterpolator);
+        LightningGlanceView glance = mLauncher.getGlance();
+        if (glance != null && glance.isReserved()) {
+            propertySetter.setViewAlpha(glance, workspacePageIndicatorAlpha,
+                    workspaceFadeInterpolator);
+        }
         Interpolator hotseatFadeInterpolator = config.getInterpolator(ANIM_HOTSEAT_FADE,
                 workspaceFadeInterpolator);
         float hotseatIconsAlpha = (elements & HOTSEAT_ICONS) != 0 ? 1 : 0;

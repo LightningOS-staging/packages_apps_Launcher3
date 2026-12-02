@@ -128,6 +128,13 @@
             android:persistent="true" />
 
         <SwitchPreferenceCompat
+            android:key="pref_home_glance"
+            android:title="@string/glance_pref_title"
+            android:summary="@string/glance_pref_summary"
+            android:defaultValue="true"
+            launcher:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
             android:key="pref_dock_search"
             android:title="@string/dock_search_pref_title"
             android:summary="@string/dock_search_pref_summary"

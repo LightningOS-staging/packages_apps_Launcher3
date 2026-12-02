@@ -235,6 +235,7 @@ import com.android.launcher3.util.ViewEx;
 import com.android.launcher3.util.WallpaperThemeManager;
 import com.android.launcher3.views.FloatingIconView;
 import com.android.launcher3.views.FloatingSurfaceView;
+import com.android.launcher3.views.LightningGlanceView;
 import com.android.launcher3.views.ListenerView;
 import com.android.launcher3.views.ScrimView;
 import com.android.launcher3.views.UpdateDeferrableView;
@@ -325,6 +326,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Thunk
     Hotseat mHotseat;
+    private LightningGlanceView mGlance;
 
     private DropTargetBar mDropTargetBar;
 
@@ -1183,6 +1185,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         mOverviewPanel = findViewById(R.id.overview_panel);
         mHotseat = findViewById(R.id.hotseat);
         mHotseat.setWorkspace(mWorkspace);
+        mGlance = findViewById(R.id.home_glance);
 
         if (LauncherPrefs.SHOW_HOTSEAT_BG.get(this)) {
             mHotseat.setBackgroundResource(R.drawable.bkg_appseat);
@@ -2736,6 +2739,10 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     public Hotseat getHotseat() {
         return mHotseat;
+    }
+
+    public LightningGlanceView getGlance() {
+        return mGlance;
     }
 
     public <T extends View> T getOverviewPanel() {

@@ -95,6 +95,7 @@ public class LightningGlanceView extends LinearLayout implements Insettable {
     private View mEvent;
     private TextView mEventText;
     @Nullable private Event mCurrentEvent;
+    private boolean mReserved;
     private boolean mRegistered;
 
     public LightningGlanceView(Context context) {
@@ -163,7 +164,12 @@ public class LightningGlanceView extends LinearLayout implements Insettable {
         lp.rightMargin = padding.right + cell.right + side;
         lp.height = Math.max(height, 1);
         setLayoutParams(lp);
-        setVisibility(height > 0 ? VISIBLE : GONE);
+        mReserved = height > 0;
+        setVisibility(mReserved ? VISIBLE : GONE);
+    }
+
+    public boolean isReserved() {
+        return mReserved;
     }
 
     @Override
