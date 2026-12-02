@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<com.android.launcher3.qsb.LightningDockSearch
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dock_search"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/dock_search_side_padding"
+    android:paddingEnd="@dimen/dock_search_side_padding"
+    android:paddingTop="@dimen/qsb_shadow_height"
+    android:paddingBottom="@dimen/qsb_shadow_height"
+    android:background="@drawable/bg_dock_search"
+    android:clickable="true"
+    android:focusable="true"
+    android:contentDescription="@string/dock_search_hint">
+
+    <ImageView
+        android:layout_width="@dimen/dock_search_badge_size"
+        android:layout_height="@dimen/dock_search_badge_size"
+        android:padding="@dimen/dock_search_badge_padding"
+        android:background="@drawable/bg_dock_search_badge"
+        android:src="@drawable/ic_ls_bolt"
+        android:tint="@color/materialColorOnPrimary"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/dock_search_hint"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/dock_search_hint_gap"
+        android:layout_marginEnd="@dimen/dock_search_hint_gap"
+        android:text="@string/dock_search_hint"
+        android:textColor="@color/dock_search_hint"
+        android:textSize="@dimen/dock_search_hint_size"
+        android:fontFamily="variable-title-medium"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:importantForAccessibility="no" />
+
+    <ImageButton
+        android:id="@+id/dock_search_voice"
+        android:layout_width="@dimen/dock_search_button_size"
+        android:layout_height="@dimen/dock_search_button_size"
+        android:padding="@dimen/dock_search_button_padding"
+        android:scaleType="fitCenter"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_ls_mic"
+        android:tint="@color/materialColorPrimary"
+        android:contentDescription="@string/dock_search_voice" />
+
+    <ImageButton
+        android:id="@+id/dock_search_lens"
+        android:layout_width="@dimen/dock_search_button_size"
+        android:layout_height="@dimen/dock_search_button_size"
+        android:padding="@dimen/dock_search_button_padding"
+        android:scaleType="fitCenter"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_ls_center_focus_strong"
+        android:tint="@color/materialColorPrimary"
+        android:contentDescription="@string/dock_search_lens" />
+</com.android.launcher3.qsb.LightningDockSearch>

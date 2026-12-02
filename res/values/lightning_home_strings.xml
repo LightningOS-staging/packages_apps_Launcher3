@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 LightningOS
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="dock_search_hint">Search apps, web, settings</string>
+    <string name="dock_search_voice">Voice search</string>
+    <string name="dock_search_lens">Search with camera</string>
+</resources>
