@@ -5,4 +5,8 @@
 -->
 <resources>
     <dimen name="ls_dock_search_inset">5.5dp</dimen>
+    <dimen name="ls_dock_radius">40dp</dimen>
+    <dimen name="ls_dock_side_margin">12dp</dimen>
+    <dimen name="ls_dock_padding_top">14dp</dimen>
+    <dimen name="ls_dock_padding_bottom">12dp</dimen>
 </resources>
