@@ -6,4 +6,5 @@
 <resources>
     <color name="ls_dock_search">#F0282C38</color>
     <color name="ls_dock">#1E222C</color>
+    <color name="ls_folder_chip">#33000000</color>
 </resources>

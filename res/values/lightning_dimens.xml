@@ -26,4 +26,13 @@
     <dimen name="ls_folder_header_button">44dp</dimen>
     <dimen name="ls_folder_title_text_size">28sp</dimen>
     <dimen name="ls_folder_radius">40dp</dimen>
+    <dimen name="ls_folder_tools_padding_top">16dp</dimen>
+    <dimen name="ls_folder_tools_padding_bottom">20dp</dimen>
+    <dimen name="ls_folder_tools_padding_horiz">20dp</dimen>
+    <dimen name="ls_folder_tones_height">90dp</dimen>
+    <dimen name="ls_folder_tones_radius">28dp</dimen>
+    <dimen name="ls_folder_tone_size">36dp</dimen>
+    <dimen name="ls_folder_tone_gap">10dp</dimen>
+    <dimen name="ls_folder_tone_ring">2dp</dimen>
+    <dimen name="ls_folder_tone_ring_gap">3dp</dimen>
 </resources>
