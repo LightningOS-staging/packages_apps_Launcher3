@@ -54,6 +54,16 @@
             android:contentDescription="@string/ls_folder_rename"
             android:src="@drawable/gm_edit_24"
             android:tint="@color/materialColorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/ls_folder_lock"
+            android:layout_width="@dimen/ls_folder_header_button"
+            android:layout_height="@dimen/ls_folder_header_button"
+            android:layout_marginStart="@dimen/ls_folder_header_button_gap"
+            android:background="@drawable/bg_ls_folder_header_button"
+            android:contentDescription="@string/ls_folder_lock"
+            android:src="@drawable/ic_ls_lock_open"
+            android:tint="@color/materialColorOnSurface" />
     </LinearLayout>
 
     <com.android.launcher3.folder.FolderPagedView

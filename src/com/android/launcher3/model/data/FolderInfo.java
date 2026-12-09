@@ -58,6 +58,8 @@ public class FolderInfo extends CollectionInfo {
 
     public static final int FLAG_MANUAL_FOLDER_NAME = 0x00000008;
 
+    public static final int FLAG_LOCKED = 0x00000080;
+
     private static final int TONE_SHIFT = 4;
     private static final int TONE_MASK = 0x7 << TONE_SHIFT;
 
