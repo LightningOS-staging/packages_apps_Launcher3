@@ -56,7 +56,7 @@
             android:id="@+id/action_lens"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/ls_recents_action_gap"
             android:drawableStart="@drawable/ic_lens"
             android:text="@string/recents_lens_title"
             android:visibility="gone" />
@@ -68,13 +68,16 @@
             android:layout_weight="1"
             android:visibility="gone" />
 
-        <Button
+        <ImageButton
             android:id="@+id/action_clear_all"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:drawableStart="@drawable/ic_clear_all"
-            android:text="@string/recents_clear_all_title"
+            android:layout_width="@dimen/overview_actions_height"
+            android:layout_height="@dimen/overview_actions_height"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/ls_recents_action_gap"
+            android:background="@drawable/bg_ls_recents_clear_all"
+            android:contentDescription="@string/recents_clear_all_title"
+            android:src="@drawable/ic_clear_all"
+            android:tint="@color/materialColorOnPrimary"
             android:visibility="gone" />
 
         <Space
