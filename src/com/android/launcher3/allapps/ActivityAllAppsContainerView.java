@@ -344,7 +344,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAH.get(SEARCH).setup(mSearchRecyclerView,
                 /* Filter out A-Z apps */ itemInfo -> false);
         rebindAdapters(true /* force */);
-        float cornerRadius = Themes.getDialogCornerRadius(getContext());
+        float cornerRadius = getResources().getDimension(R.dimen.ls_drawer_radius);
         mBottomSheetCornerRadii = getAllAppsSheetCornerRadii(cornerRadius);
 
         // Hide the drag handle for desktop devices.
@@ -924,6 +924,12 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     int getBackgroundColor() {
+        if (!isBackgroundBlurEnabled()) {
+            return ColorUtils.setAlphaComponent(
+                    getContext().getColor(Utilities.isDarkTheme(getContext())
+                            ? android.R.color.system_neutral1_900
+                            : android.R.color.system_neutral1_10), 0xF2);
+        }
         return BlurBackgroundHelper.Companion.getBlurPanelColor(mActivityContext.asContext(),
                 isBackgroundBlurEnabled());
     }
