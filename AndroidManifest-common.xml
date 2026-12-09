@@ -60,6 +60,8 @@
     <uses-permission android:name="android.permission.QUERY_USERS" />
     <uses-permission android:name="android.permission.REGISTER_STATS_PULL_ATOM"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="org.omnirom.omnijaws.READ_WEATHER" />
 
     <uses-permission android:name="android.permission.ACCESS_CONTEXTUAL_SEARCH"/>
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
@@ -159,6 +161,26 @@
                 <action android:name="android.content.pm.action.SESSION_COMMITTED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name="com.android.launcher3.glance.GlanceWidgetProvider"
+            android:exported="true"
+            android:label="@string/ls_glance_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ls_glance_widget_info" />
+        </receiver>
+
+        <activity
+            android:name="com.android.launcher3.glance.GlanceCalendarAccessActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Intent received used to initialize a restored widget -->
         <receiver android:name="com.android.launcher3.AppWidgetsRestoredReceiver"
