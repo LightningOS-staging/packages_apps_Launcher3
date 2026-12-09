@@ -85,7 +85,7 @@ data class FolderAnimationData(
                     (layoutParams.width * initialFolderScale - initialFolderSize).toInt()
                 } else 0
             val contentOffsetX = (content.paddingLeft * initialFolderScale).toInt()
-            val contentOffsetY = (content.paddingTop * initialFolderScale).toInt()
+            val contentOffsetY = (content.paddingTop * initialFolderScale).toInt() + headerHeight
 
             // Get initial position of folder
             val initialX =
