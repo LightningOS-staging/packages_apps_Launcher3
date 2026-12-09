@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <array name="ls_folder_tone_bg">
+        <item>#FFEBDDFF</item>
+        <item>#FFBFEDEB</item>
+        <item>#FFFFDAD3</item>
+        <item>#FFFFE086</item>
+        <item>#FFD6E3FF</item>
+        <item>#FFB9EED7</item>
+    </array>
+    <array name="ls_folder_tone_on">
+        <item>#FF22005D</item>
+        <item>#FF00201F</item>
+        <item>#FF3A0B00</item>
+        <item>#FF231A00</item>
+        <item>#FF001B3E</item>
+        <item>#FF002116</item>
+    </array>
+    <array name="ls_folder_tone_accent">
+        <item>#FF6A4FBE</item>
+        <item>#FF0E6B69</item>
+        <item>#FFAE4429</item>
+        <item>#FF795900</item>
+        <item>#FF2F5FA8</item>
+        <item>#FF1B6C51</item>
+    </array>
+    <array name="ls_folder_tone_on_accent">
+        <item>#FFFFFFFF</item>
+        <item>#FFFFFFFF</item>
+        <item>#FFFFFFFF</item>
+        <item>#FFFFFFFF</item>
+        <item>#FFFFFFFF</item>
+        <item>#FFFFFFFF</item>
+    </array>
+</resources>

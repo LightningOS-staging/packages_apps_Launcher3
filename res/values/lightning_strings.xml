@@ -166,4 +166,13 @@
     <string name="ls_drawer_menu_settings">Launcher settings</string>
     <string name="ls_drawer_menu_wallpaper">Wallpaper &amp; style</string>
     <string name="ls_folder_rename">Rename folder</string>
+    <string name="ls_folder_colour">Folder colour</string>
+    <string-array name="ls_folder_tone_names">
+        <item>Violet folder</item>
+        <item>Teal folder</item>
+        <item>Coral folder</item>
+        <item>Amber folder</item>
+        <item>Blue folder</item>
+        <item>Green folder</item>
+    </string-array>
 </resources>
