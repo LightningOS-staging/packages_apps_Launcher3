@@ -163,6 +163,13 @@
     <string name="ls_dock_search_voice">Voice search</string>
     <string name="ls_dock_search_lens">Search with camera</string>
     <string name="ls_drawer_more">More options</string>
+    <string name="ls_chip_all">All</string>
+    <string name="ls_chip_recent">Recent</string>
+    <string name="ls_chip_locked">Locked</string>
+    <string name="ls_chip_work">Work</string>
+    <string name="ls_section_recent">Used today</string>
+    <string name="ls_section_locked">Locked apps</string>
+    <string name="ls_section_work">Work profile</string>
     <string name="ls_folder_rename">Rename folder</string>
     <string name="ls_folder_colour">Folder colour</string>
     <string-array name="ls_folder_tone_names">
