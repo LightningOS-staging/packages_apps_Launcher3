@@ -256,8 +256,7 @@ public class InvariantDeviceProfile {
             } else if (WORKSPACE_ITEMS_LABEL_HIDDEN.getSharedPrefKey().equals(key)
                     && com.android.systemui.shared.Flags.workspaceItemsLabelHidden()) {
                 onConfigChanged();
-            } else if (SHOW_QSB_ON_HOMESCREEN.getSharedPrefKey().equals(key)
-                    && Flags.enableFixedQsbAtBottom()) {
+            } else if (SHOW_QSB_ON_HOMESCREEN.getSharedPrefKey().equals(key)) {
                 onConfigChanged();
             } else if (ALLAPPS_THEMED_ICONS.getSharedPrefKey().equals(key)
                     || ICON_PACK.getSharedPrefKey().equals(key)) {
@@ -391,9 +390,7 @@ public class InvariantDeviceProfile {
             if (com.android.systemui.shared.Flags.workspaceItemsLabelHidden()) {
                 builder.setIsWorkspaceItemsLabelHidden(mPrefs.get(WORKSPACE_ITEMS_LABEL_HIDDEN));
             }
-            if (Flags.enableFixedQsbAtBottom()) {
-                builder.setShowQsbInHotseat(mPrefs.get(SHOW_QSB_ON_HOMESCREEN));
-            }
+            builder.setShowQsbInHotseat(mPrefs.get(SHOW_QSB_ON_HOMESCREEN));
             localSupportedProfiles.add(builder.build());
 
             // Wallpaper size should be the maximum of the all possible sizes Launcher expects
