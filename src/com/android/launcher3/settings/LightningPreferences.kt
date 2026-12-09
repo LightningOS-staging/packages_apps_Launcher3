@@ -8,20 +8,35 @@ package com.android.launcher3.settings
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.PathShape
+import android.text.format.DateFormat
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.PathParser
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
+import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
+import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.shapes.ShapesProvider
+
+private val GRIDS = arrayOf("4_by_5", "5_by_5", "5_by_6", "6_by_6")
 
 private fun Context.findActivity(): Activity? =
     when (this) {
@@ -36,6 +51,9 @@ private fun Context.dp(value: Float) =
 private fun shapePath(key: String): String =
     (ShapesProvider.iconShapes.firstOrNull { it.key == key } ?: ShapesProvider.iconShapes[0])
         .pathString
+
+private fun currentShapeKey(context: Context): String =
+    LauncherPrefs.get(context).get(ThemeManager.PREF_ICON_SHAPE)
 
 private fun shapeDrawable(path: String, color: Int): Drawable =
     ShapeDrawable(PathShape(PathParser.createPathFromPathData(path), 100f, 100f)).apply {
@@ -79,6 +97,220 @@ class LsSectionPreference(context: Context, attrs: AttributeSet?) : Preference(c
     init {
         layoutResource = R.layout.ls_settings_section
         isSelectable = false
+    }
+}
+
+class LsGridPreviewView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var columns = 4
+    private var rows = 5
+
+    fun setGrid(columns: Int, rows: Int) {
+        this.columns = columns
+        this.rows = rows
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val stroke = context.dp(3f)
+        val radius = context.dp(24f)
+        paint.style = Paint.Style.FILL
+        paint.color = context.getColor(R.color.materialColorSurfaceContainerHighest)
+        canvas.drawRoundRect(0f, 0f, w, h, radius, radius, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.color = context.getColor(R.color.materialColorOnSurface)
+        canvas.drawRoundRect(
+            stroke / 2,
+            stroke / 2,
+            w - stroke / 2,
+            h - stroke / 2,
+            radius - stroke / 2,
+            radius - stroke / 2,
+            paint,
+        )
+
+        val inset = context.dp(9f)
+        paint.style = Paint.Style.FILL
+        paint.textSize = context.dp(12f)
+        paint.typeface = Typeface.create(Typeface.DEFAULT, 650, false)
+        canvas.drawText(
+            DateFormat.format(context.getString(R.string.ls_glance_date_format), System.currentTimeMillis())
+                .toString(),
+            inset,
+            context.dp(28f),
+            paint,
+        )
+
+        val path: Path = PathParser.createPathFromPathData(shapePath(currentShapeKey(context)))
+        val tones = toneColors(context, R.array.ls_folder_tone_accent)
+        val cell = (w - inset * 2) / columns
+        val size = minOf(cell * 0.78f, context.dp(22f))
+        val gap = context.dp(8f)
+        for (i in 0 until columns * (rows - 1)) {
+            val cx = inset + cell * (i % columns + 0.5f)
+            val top = context.dp(42f) + (i / columns) * (size + gap)
+            canvas.save()
+            canvas.translate(cx - size / 2, top)
+            canvas.scale(size / 100f, size / 100f)
+            paint.color = tones[i % tones.size]
+            canvas.drawPath(path, paint)
+            canvas.restore()
+        }
+
+        val dock = context.dp(30f)
+        paint.color = context.getColor(R.color.ls_dock)
+        canvas.drawRoundRect(
+            context.dp(6f),
+            h - context.dp(8f) - dock,
+            w - context.dp(6f),
+            h - context.dp(8f),
+            dock / 2,
+            dock / 2,
+            paint,
+        )
+    }
+}
+
+class LsGridPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
+
+    init {
+        layoutResource = R.layout.ls_settings_grid
+        isSelectable = false
+    }
+
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        val idp = InvariantDeviceProfile.INSTANCE.get(context)
+        (holder.findViewById(R.id.ls_grid_label) as TextView).text =
+            context.getString(R.string.ls_settings_grid_size, idp.numColumns, idp.numRows)
+        (holder.findViewById(R.id.ls_grid_preview) as LsGridPreviewView).setGrid(
+            idp.numColumns,
+            idp.numRows,
+        )
+        val options = holder.findViewById(R.id.ls_grid_options) as GridLayout
+        options.removeAllViews()
+        for (name in GRIDS) {
+            val (columns, rows) = name.split("_by_").map(String::toInt)
+            val selected = columns == idp.numColumns && rows == idp.numRows
+            val button =
+                TextView(context).apply {
+                    text = context.getString(R.string.ls_settings_grid_size, columns, rows)
+                    gravity = Gravity.CENTER
+                    textSize = 14f
+                    typeface = Typeface.create(Typeface.DEFAULT, 700, false)
+                    setTextColor(
+                        context.getColor(
+                            if (selected) R.color.materialColorOnTertiary
+                            else R.color.materialColorOnSurface
+                        )
+                    )
+                    background =
+                        roundRect(
+                            context.getColor(
+                                if (selected) R.color.materialColorTertiary
+                                else R.color.materialColorSurfaceContainerHighest
+                            ),
+                            context.dp(if (selected) 20f else 12f),
+                        )
+                    isSelected = selected
+                    setOnClickListener {
+                        idp.setCurrentGrid(name)
+                        post { notifyChanged() }
+                    }
+                }
+            val margin = context.dp(3f).toInt()
+            options.addView(
+                button,
+                GridLayout.LayoutParams(
+                        GridLayout.spec(GridLayout.UNDEFINED),
+                        GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    )
+                    .apply {
+                        width = 0
+                        height = context.dp(40f).toInt()
+                        setMargins(margin, margin, margin, margin)
+                    },
+            )
+        }
+    }
+}
+
+class LsShapePreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
+
+    init {
+        layoutResource = R.layout.ls_settings_shapes
+        isSelectable = false
+    }
+
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        val container = holder.findViewById(R.id.ls_shapes) as LinearLayout
+        container.removeAllViews()
+        val current = currentShapeKey(context)
+        val accent = context.getColor(R.color.materialColorTertiary)
+        for (shape in ShapesProvider.iconShapes.take(6)) {
+            val selected = shape.key == current
+            val ring =
+                FrameLayout(context).apply {
+                    background =
+                        GradientDrawable().apply {
+                            cornerRadius = context.dp(16f)
+                            if (selected) setStroke(context.dp(2f).toInt(), accent)
+                        }
+                    addView(
+                        ImageView(context).apply {
+                            setImageDrawable(
+                                shapeDrawable(
+                                    shape.pathString,
+                                    if (selected) accent
+                                    else context.getColor(R.color.materialColorSurfaceContainerHighest),
+                                )
+                            )
+                        },
+                        FrameLayout.LayoutParams(
+                            context.dp(40f).toInt(),
+                            context.dp(40f).toInt(),
+                            Gravity.CENTER,
+                        ),
+                    )
+                }
+            val label =
+                TextView(context).apply {
+                    setText(shape.titleId)
+                    textSize = 11f
+                    typeface = Typeface.create(Typeface.DEFAULT, 650, false)
+                    setTextColor(context.getColor(R.color.materialColorOnSurfaceVariant))
+                    gravity = Gravity.CENTER
+                }
+            val item =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    contentDescription = context.getString(shape.titleId)
+                    isSelected = selected
+                    addView(ring, LinearLayout.LayoutParams(context.dp(48f).toInt(), context.dp(48f).toInt()))
+                    addView(
+                        label,
+                        LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                            )
+                            .apply { topMargin = context.dp(6f).toInt() },
+                    )
+                    setOnClickListener {
+                        LauncherPrefs.get(context).put(ThemeManager.PREF_ICON_SHAPE, shape.key)
+                        notifyChanged()
+                    }
+                }
+            container.addView(
+                item,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+        }
     }
 }
 

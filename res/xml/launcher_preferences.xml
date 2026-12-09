@@ -20,6 +20,12 @@
 
     <com.android.launcher3.settings.LsHeroPreference android:key="ls_hero" />
 
+    <com.android.launcher3.settings.LsGridPreference android:key="ls_grid" />
+
+    <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_icon_shape" />
+
+    <com.android.launcher3.settings.LsShapePreference android:key="ls_shape" />
+
     <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_more" />
 
     <com.android.launcher3.settings.LsRowPreference

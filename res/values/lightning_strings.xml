@@ -179,6 +179,10 @@
     <string name="ls_settings_title">Launcher</string>
     <string name="ls_settings_subtitle">Home screen, drawer and icons</string>
     <string name="ls_settings_back">Back</string>
+    <string name="ls_settings_grid">Grid</string>
+    <string name="ls_settings_grid_summary">Columns × rows</string>
+    <string name="ls_settings_grid_size"><xliff:g id="columns" example="4">%1$d</xliff:g> × <xliff:g id="rows" example="5">%2$d</xliff:g></string>
+    <string name="ls_settings_icon_shape">Icon shape</string>
     <string name="ls_settings_more">More</string>
     <string name="ls_row_home_summary">Grid, labels, wallpaper scroll</string>
     <string name="ls_row_drawer_summary">Pinned row, search, scrollbar</string>
