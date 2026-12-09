@@ -67,4 +67,5 @@
     <dimen name="ls_glance_date_text_size">32sp</dimen>
     <dimen name="ls_glance_icon_size">34dp</dimen>
     <dimen name="ls_glance_card_radius">36dp</dimen>
+    <dimen name="ls_recents_action_gap">8dp</dimen>
 </resources>
