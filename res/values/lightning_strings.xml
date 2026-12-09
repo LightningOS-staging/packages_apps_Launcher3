@@ -177,4 +177,11 @@
     <string name="ls_folder_add">Add</string>
     <string name="ls_popup_version_size">Version <xliff:g id="version" example="24.1">%1$s</xliff:g> · <xliff:g id="size" example="48 MB">%2$s</xliff:g></string>
     <string name="ls_popup_version">Version <xliff:g id="version" example="24.1">%1$s</xliff:g></string>
+    <string name="ls_glance_date_format" translatable="false">EEE, d MMM</string>
+    <string name="ls_glance_widget_label">Glance</string>
+    <string name="ls_glance_widget_description">Date, weather and your next event</string>
+    <string name="ls_glance_temp"><xliff:g id="temperature" example="28">%1$s</xliff:g>°</string>
+    <string name="ls_glance_event_in"><xliff:g id="title" example="Standup">%1$s</xliff:g> in <xliff:g id="minutes" example="25">%2$d</xliff:g> min</string>
+    <string name="ls_glance_event_at"><xliff:g id="title" example="Standup">%1$s</xliff:g> at <xliff:g id="time" example="10:30">%2$s</xliff:g></string>
+    <string name="ls_glance_event_now"><xliff:g id="title" example="Standup">%1$s</xliff:g> now</string>
 </resources>
