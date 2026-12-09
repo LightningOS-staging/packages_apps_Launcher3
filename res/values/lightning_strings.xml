@@ -185,4 +185,6 @@
         <item>Blue folder</item>
         <item>Green folder</item>
     </string-array>
+    <string name="ls_folder_add_apps">Add apps</string>
+    <string name="ls_folder_add">Add</string>
 </resources>
