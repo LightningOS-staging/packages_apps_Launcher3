@@ -50,10 +50,12 @@ import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.R;
 import com.android.launcher3.SecondaryDropTarget;
 import com.android.launcher3.Utilities;
+import com.android.launcher3.allapps.PinnedApps;
 import com.android.launcher3.allapps.PrivateProfileManager;
 import com.android.launcher3.customization.InfoBottomSheet;
 import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.dragndrop.ItemDeleteHandler;
+import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
@@ -709,6 +711,72 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
                     AbstractFloatingView.closeAllOpenViews(mTarget);
                 } catch (RemoteException e) { }
             }
+        }
+    }
+
+    public static final Factory<ActivityContext> PIN_APP = (activity, itemInfo, originalView) -> {
+        ComponentName cn = itemInfo.getTargetComponent();
+        if (cn == null || itemInfo.itemType != ITEM_TYPE_APPLICATION) {
+            return null;
+        }
+        return new PinApp(activity, itemInfo, originalView, new ComponentKey(cn, itemInfo.user));
+    };
+
+    public static class PinApp extends SystemShortcut<ActivityContext> {
+        private final ComponentKey mKey;
+
+        public PinApp(ActivityContext target, ItemInfo itemInfo, View originalView,
+                ComponentKey key) {
+            super(R.drawable.ic_ls_push_pin,
+                    PinnedApps.isPinned(originalView.getContext(), key)
+                            ? R.string.ls_popup_unpin : R.string.ls_popup_pin,
+                    target, itemInfo, originalView);
+            mKey = key;
+        }
+
+        @Override
+        public void onClick(View view) {
+            PinnedApps.toggle(view.getContext(), mKey);
+            AbstractFloatingView.closeAllOpenViews(mTarget);
+        }
+    }
+
+    public static final Factory<ActivityContext> LOCK_APP = (activity, itemInfo, originalView) -> {
+        ComponentName cn = itemInfo.getTargetComponent();
+        if (cn == null || itemInfo.itemType != ITEM_TYPE_APPLICATION) {
+            return null;
+        }
+        boolean locked = TrustDatabaseHelper.getInstance(originalView.getContext())
+                .isPackageProtected(cn.getPackageName());
+        return new LockApp(activity, itemInfo, originalView, cn.getPackageName(), locked);
+    };
+
+    public static class LockApp extends SystemShortcut<ActivityContext> {
+        private final String mPackageName;
+        private final boolean mLocked;
+
+        public LockApp(ActivityContext target, ItemInfo itemInfo, View originalView,
+                String packageName, boolean locked) {
+            super(locked ? R.drawable.ic_ls_lock_open : R.drawable.ic_ls_lock,
+                    locked ? R.string.ls_popup_unlock : R.string.ls_popup_lock,
+                    target, itemInfo, originalView);
+            mPackageName = packageName;
+            mLocked = locked;
+        }
+
+        @Override
+        public void onClick(View view) {
+            Context context = view.getContext();
+            AbstractFloatingView.closeAllOpenViews(mTarget);
+            Utilities.showLockScreen(context, context.getString(R.string.ls_lock_auth_title),
+                    () -> {
+                        TrustDatabaseHelper db = TrustDatabaseHelper.getInstance(context);
+                        if (mLocked) {
+                            db.removeProtectedApp(mPackageName);
+                        } else {
+                            db.addProtectedApp(mPackageName);
+                        }
+                    });
         }
     }
 

@@ -32,6 +32,7 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.CallSuper
 import androidx.annotation.LayoutRes
@@ -181,9 +182,25 @@ private constructor(
         bindPopupHeader(card, itemInfo)
 
         val actions = card.findViewById<ViewGroup>(R.id.ls_popup_actions)
-        systemShortcuts.forEachIndexed { index, shortcut -> addPopupAction(actions, shortcut, index) }
+        systemShortcuts.chunked(ACTIONS_PER_ROW).forEachIndexed { row, chunk ->
+            val rowView =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = ACTIONS_PER_ROW.toFloat()
+                }
+            actions.addView(
+                rowView,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    if (row > 0) topMargin = resources.getDimensionPixelSize(R.dimen.ls_popup_row_gap)
+                },
+            )
+            if (row == 0) widgetContainer = rowView
+            chunk.forEachIndexed { index, shortcut -> addPopupAction(rowView, shortcut, index) }
+        }
         systemShortcutContainer = this
-        widgetContainer = actions
         actions.visibility = if (systemShortcuts.isEmpty()) GONE else VISIBLE
 
         val count = minOf(deepShortcutCount, PopupPopulator.MAX_SHORTCUTS)
@@ -368,6 +385,8 @@ private constructor(
     }
 
     companion object {
+        private const val ACTIONS_PER_ROW = 5
+
         /** Returns true if we can show the container. */
         @Deprecated("Left here since some dependent projects are using this method")
         fun canShow(icon: View?, item: ItemInfo?): Boolean {

@@ -44,6 +44,7 @@
     <dimen name="ls_popup_action_size">48dp</dimen>
     <dimen name="ls_popup_action_radius_round">24dp</dimen>
     <dimen name="ls_popup_action_radius_soft">16dp</dimen>
+    <dimen name="ls_popup_row_gap">10dp</dimen>
     <dimen name="ls_popup_shortcut_height">54dp</dimen>
     <dimen name="ls_popup_shortcut_icon">38dp</dimen>
     <dimen name="ls_popup_shortcut_text_start">56dp</dimen>
