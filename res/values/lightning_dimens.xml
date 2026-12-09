@@ -68,4 +68,8 @@
     <dimen name="ls_glance_icon_size">34dp</dimen>
     <dimen name="ls_glance_card_radius">36dp</dimen>
     <dimen name="ls_recents_action_gap">8dp</dimen>
+    <dimen name="ls_meminfo_height">34dp</dimen>
+    <dimen name="ls_meminfo_radius">17dp</dimen>
+    <dimen name="ls_meminfo_padding">14dp</dimen>
+    <dimen name="ls_meminfo_margin_top">8dp</dimen>
 </resources>
