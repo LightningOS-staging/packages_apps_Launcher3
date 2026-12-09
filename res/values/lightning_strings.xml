@@ -169,4 +169,7 @@
     <string name="clover_shape_title">Clover</string>
     <string name="sunny_shape_title">Sunny</string>
     <string name="gem_shape_title">Gem</string>
+    <string name="ls_dock_search_hint">Search apps, web, settings</string>
+    <string name="ls_dock_search_voice">Voice search</string>
+    <string name="ls_dock_search_lens">Search with camera</string>
 </resources>
