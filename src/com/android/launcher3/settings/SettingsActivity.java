@@ -47,6 +47,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartFragmentCallback;
 import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartScreenCallback;
 import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceGroup.PreferencePositionCallback;
 import androidx.preference.PreferenceScreen;
 import androidx.recyclerview.widget.RecyclerView;
@@ -59,6 +60,7 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.display.LauncherDisplayInfo;
+import com.android.launcher3.lineage.trust.TrustAppsActivity;
 import com.android.launcher3.util.SafeCloseable;
 import com.android.launcher3.util.SettingsCache;
 
@@ -96,6 +98,11 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
         setContentView(R.layout.settings_activity);
 
         Intent intent = getIntent();
+        if (intent.getBundleExtra(EXTRA_FRAGMENT_ARGS) == null
+                && TextUtils.isEmpty(intent.getStringExtra(EXTRA_FRAGMENT_ROOT_KEY))
+                && getAppBarLayout() != null) {
+            getAppBarLayout().setVisibility(View.GONE);
+        }
 
         if (savedInstanceState == null) {
             Bundle args = intent.getBundleExtra(EXTRA_FRAGMENT_ARGS);
@@ -194,6 +201,13 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
                         });
             }
             super.onCreate(savedInstanceState);
+        }
+
+        @Override
+        protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen preferenceScreen) {
+            return preferenceScreen.findPreference("ls_hero") != null
+                    ? new PreferenceGroupAdapter(preferenceScreen)
+                    : super.onCreateAdapter(preferenceScreen);
         }
 
         @Override
@@ -360,6 +374,14 @@ public class SettingsActivity extends CollapsingToolbarBaseActivity
                 }
                 case HOME_SEARCH_BAR_SETTINGS:
                     return Flags.enableFixedQsbAtBottom();
+                case SettingsMisc.KEY_TRUST_APPS:
+                    preference.setOnPreferenceClickListener(p -> {
+                        Utilities.showLockScreen(getActivity(),
+                                getString(R.string.trust_apps_manager_name), () -> startActivity(
+                                        new Intent(getActivity(), TrustAppsActivity.class)));
+                        return true;
+                    });
+                    return true;
             }
             return true;
         }

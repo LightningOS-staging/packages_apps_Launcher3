@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:drawablePadding="@dimen/ls_section_label_gap"
+    android:drawableStart="@drawable/ls_section_diamond"
+    android:drawableTint="@color/materialColorTertiary"
+    android:gravity="center_vertical"
+    android:letterSpacing="0.15"
+    android:paddingHorizontal="26dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="10dp"
+    android:textAllCaps="true"
+    android:textColor="@color/materialColorOnSurfaceVariant"
+    android:textFontWeight="800"
+    android:textSize="@dimen/ls_section_label_text_size" />

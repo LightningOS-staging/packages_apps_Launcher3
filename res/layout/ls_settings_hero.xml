@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_ls_settings_hero"
+    android:clipToPadding="false"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="26dp">
+
+    <View
+        android:id="@+id/ls_hero_shape"
+        android:layout_width="190dp"
+        android:layout_height="190dp"
+        android:layout_gravity="end"
+        android:layout_marginTop="-44dp"
+        android:layout_marginEnd="-62dp"
+        android:alpha="0.5" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp">
+
+            <ImageButton
+                android:id="@+id/ls_hero_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="@drawable/bg_ls_settings_back"
+                android:contentDescription="@string/ls_settings_back"
+                android:src="@drawable/ic_ls_arrow_back"
+                android:tint="@color/materialColorOnTertiaryContainer" />
+
+            <ImageView
+                android:id="@+id/ls_hero_icon"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="end"
+                android:importantForAccessibility="no"
+                android:padding="17dp"
+                android:src="@drawable/ic_ls_home"
+                android:tint="@color/materialColorOnTertiary" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:alpha="0.72"
+            android:letterSpacing="0.18"
+            android:text="@string/ls_settings_overline"
+            android:textColor="@color/materialColorOnTertiaryContainer"
+            android:textFontWeight="800"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="google-sans-flex"
+            android:letterSpacing="-0.02"
+            android:text="@string/ls_settings_title"
+            android:textColor="@color/materialColorOnTertiaryContainer"
+            android:textFontWeight="680"
+            android:textSize="46sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:alpha="0.82"
+            android:text="@string/ls_settings_subtitle"
+            android:textColor="@color/materialColorOnTertiaryContainer"
+            android:textFontWeight="550"
+            android:textSize="15sp" />
+    </LinearLayout>
+</FrameLayout>

@@ -72,4 +72,5 @@
     <dimen name="ls_meminfo_radius">17dp</dimen>
     <dimen name="ls_meminfo_padding">14dp</dimen>
     <dimen name="ls_meminfo_margin_top">8dp</dimen>
+    <dimen name="ls_settings_hero_radius">44dp</dimen>
 </resources>
