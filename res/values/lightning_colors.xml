@@ -7,4 +7,7 @@
     <color name="ls_dock_search">#E6FFFFFF</color>
     <color name="ls_dock">#FFFFFF</color>
     <color name="ls_folder_chip">#8CFFFFFF</color>
+    <color name="ls_glance_weather_bg">#FFFFE086</color>
+    <color name="ls_glance_weather_on">#FF231A00</color>
+    <color name="ls_glance_calendar_bg">#C7FFFFFF</color>
 </resources>
