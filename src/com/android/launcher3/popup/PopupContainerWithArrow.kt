@@ -17,16 +17,22 @@ package com.android.launcher3.popup
 
 import android.animation.LayoutTransition
 import android.annotation.SuppressLint
+import android.app.usage.StorageStatsManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.PointF
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.view.InputDevice.SOURCE_MOUSE
+import android.os.storage.StorageManager
+import android.text.format.Formatter
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.CallSuper
 import androidx.annotation.LayoutRes
 import com.android.launcher3.BubbleTextView
@@ -46,7 +52,6 @@ import com.android.launcher3.util.ShortcutUtil
 import com.android.launcher3.views.ActivityContext
 import java.util.Optional
 import java.util.stream.Collectors
-import kotlin.math.max
 
 /**
  * A container for shortcuts to deep links associated with an app.
@@ -69,8 +74,6 @@ private constructor(
 
     private val deepShortcuts: MutableList<DeepShortcutView> = ArrayList()
     private val interceptTouchDown = PointF()
-    private val shortcutHeight: Float =
-        resources.getDimension(R.dimen.system_shortcut_header_height)
 
     val itemClickListener: OnClickListener
         get() = OnClickListener { view: View? ->
@@ -79,7 +82,6 @@ private constructor(
 
     private var containerWidth: Int = resources.getDimensionPixelSize(R.dimen.bg_popup_item_width)
     private var deepShortcutContainer: ViewGroup? = null
-    private var currentHeight = 0f
 
     var itemDragHandler: PopupItemDragHandler? = null
 
@@ -174,20 +176,94 @@ private constructor(
         deepShortcutCount: Int,
         systemShortcuts: List<SystemShortcut<*>>,
     ) {
-        containerWidth = resources.getDimensionPixelSize(R.dimen.bg_popup_item_width)
+        containerWidth = resources.getDimensionPixelSize(R.dimen.ls_popup_width)
+        val card = inflateAndAdd<ViewGroup>(R.layout.ls_popup_card, this)
+        bindPopupHeader(card, itemInfo)
 
-        if (deepShortcutCount > 0) {
-            addAllShortcuts(deepShortcutCount, systemShortcuts)
-        } else if (systemShortcuts.isNotEmpty()) {
-            addSystemShortcuts(
-                systemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
+        val actions = card.findViewById<ViewGroup>(R.id.ls_popup_actions)
+        systemShortcuts.forEachIndexed { index, shortcut -> addPopupAction(actions, shortcut, index) }
+        systemShortcutContainer = this
+        widgetContainer = actions
+        actions.visibility = if (systemShortcuts.isEmpty()) GONE else VISIBLE
+
+        val count = minOf(deepShortcutCount, PopupPopulator.MAX_SHORTCUTS)
+        card.findViewById<View>(R.id.ls_popup_divider).visibility =
+            if (count > 0 && systemShortcuts.isNotEmpty()) VISIBLE else GONE
+        if (count > 0) {
+            deepShortcutContainer = card
+            repeat(count) {
+                deepShortcuts.add(inflateAndAdd<DeepShortcutView>(R.layout.ls_popup_shortcut, card))
+            }
         }
         show()
         loadAppShortcuts(itemInfo)
     }
+
+    private fun bindPopupHeader(card: ViewGroup, itemInfo: ItemInfo) {
+        card.findViewById<TextView>(R.id.ls_popup_title).text = itemInfo.title
+        val subtitle = card.findViewById<TextView>(R.id.ls_popup_subtitle)
+        val packageName = itemInfo.targetPackage ?: return
+        val user = itemInfo.user
+        val appContext = context.applicationContext
+        Executors.THREAD_POOL_EXECUTOR.execute {
+            val version =
+                try {
+                    appContext.packageManager.getPackageInfo(packageName, 0).versionName
+                } catch (e: PackageManager.NameNotFoundException) {
+                    null
+                }
+            val size =
+                try {
+                    val stats =
+                        appContext
+                            .getSystemService(StorageStatsManager::class.java)!!
+                            .queryStatsForPackage(StorageManager.UUID_DEFAULT, packageName, user)
+                    Formatter.formatShortFileSize(
+                        appContext,
+                        stats.appBytes + stats.dataBytes + stats.cacheBytes,
+                    )
+                } catch (e: Exception) {
+                    null
+                }
+            val text =
+                when {
+                    version != null && size != null ->
+                        appContext.getString(R.string.ls_popup_version_size, version, size)
+                    version != null -> appContext.getString(R.string.ls_popup_version, version)
+                    else -> null
+                }
+            if (text != null) {
+                Executors.MAIN_EXECUTOR.execute {
+                    subtitle.text = text
+                    subtitle.visibility = VISIBLE
+                }
+            }
+        }
+    }
+
+    private fun addPopupAction(container: ViewGroup, info: SystemShortcut<*>, index: Int) {
+        val view = inflateAndAdd<ViewGroup>(R.layout.ls_popup_action, container)
+        val icon = view.findViewById<ImageView>(R.id.ls_popup_action_icon)
+        info.setIconAndContentDescriptionFor(icon)
+        icon.background =
+            GradientDrawable().apply {
+                setColor(context.getColor(R.color.materialColorPrimaryContainer))
+                cornerRadius =
+                    resources.getDimension(
+                        if (index % 2 == 0) R.dimen.ls_popup_action_radius_round
+                        else R.dimen.ls_popup_action_radius_soft
+                    )
+            }
+        view.findViewById<TextView>(R.id.ls_popup_action_label).setText(info.labelResId)
+        view.contentDescription = icon.contentDescription
+        icon.contentDescription = null
+        view.tooltipText = view.contentDescription
+        view.tag = info
+        view.setOnClickListener(info)
+    }
+
+    override fun isShortcutOrWrapper(view: View): Boolean =
+        super.isShortcutOrWrapper(view) && (view.parent as? View)?.id != R.id.ls_popup_card
 
     /** Animates and loads shortcuts on background thread for this popup container */
     private fun loadAppShortcuts(originalItemInfo: ItemInfo) {
@@ -220,71 +296,6 @@ private constructor(
     }
 
     /**
-     * Adds any Deep Shortcuts, System Shortcuts and the Widget Shortcut to their respective
-     * containers
-     *
-     * @param deepShortcutCount number of DeepShortcutView instances
-     * @param systemShortcuts List of SystemShortcuts
-     */
-    private fun addAllShortcuts(deepShortcutCount: Int, systemShortcuts: List<SystemShortcut<*>>) {
-        if (deepShortcutCount + systemShortcuts.size <= SHORTCUT_COLLAPSE_THRESHOLD) {
-            // add all system shortcuts including widgets shortcut to same container
-            addSystemShortcuts(
-                systemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
-            val startingHeight = ((shortcutHeight * systemShortcuts.size) + mChildContainerMargin)
-            addDeepShortcuts(deepShortcutCount, startingHeight)
-            return
-        }
-
-        currentHeight = shortcutHeight + mChildContainerMargin
-
-        collapseEligibleSystemShortcutsIfOverThreshold(systemShortcuts)
-        addDeepShortcuts(deepShortcutCount, currentHeight)
-    }
-
-    /**
-     * If the total amount of shortcuts is over threshold, we collapse the shortcuts that are
-     * eligible to be collapsible, and make sure the non-collapsible ones get their own container.
-     *
-     * @param systemShortcuts List of SystemShortcuts
-     */
-    private fun collapseEligibleSystemShortcutsIfOverThreshold(
-        systemShortcuts: List<SystemShortcut<*>>
-    ) {
-        val collapsibleSystemShortcuts = getCollapsibleSystemShortcuts(systemShortcuts)
-        // If total shortcuts over threshold, collapse system shortcuts to single row
-        addSystemShortcutsIconsOnly(collapsibleSystemShortcuts)
-        // May need to recalculate row width
-        containerWidth =
-            max(
-                    containerWidth.toDouble(),
-                    (collapsibleSystemShortcuts.size *
-                            resources.getDimensionPixelSize(
-                                R.dimen.system_shortcut_header_icon_touch_size
-                            ))
-                        .toDouble(),
-                )
-                .toInt()
-        val nonCollapsibleSystemShortcuts =
-            systemShortcuts
-                .stream()
-                .filter { shortcut: SystemShortcut<*> -> !shortcut.mIsCollapsible }
-                .toList()
-        if (nonCollapsibleSystemShortcuts.isNotEmpty()) {
-            addSystemShortcuts(
-                nonCollapsibleSystemShortcuts,
-                R.layout.system_shortcut_rows_container,
-                R.layout.system_shortcut,
-            )
-            currentHeight +=
-                ((shortcutHeight * nonCollapsibleSystemShortcuts.size) + mChildContainerMargin)
-        }
-    }
-
-    /**
      * Inflates the given systemShortcutContainerLayout as a container, and populates with the
      * systemShortcuts as views using the systemShortcutLayout
      *
@@ -309,64 +320,6 @@ private constructor(
                 systemShortcuts[i],
                 i < systemShortcuts.size - 1,
             )
-        }
-    }
-
-    private fun addSystemShortcutsIconsOnly(systemShortcuts: List<SystemShortcut<*>>) {
-        if (systemShortcuts.isEmpty()) {
-            return
-        }
-
-        systemShortcutContainer = inflateAndAdd(R.layout.system_shortcut_icons_container, this)
-
-        for (i in systemShortcuts.indices) {
-            @LayoutRes var shortcutIconLayout = R.layout.system_shortcut_icon_only
-            var shouldAppendSpacer = true
-
-            if (i == 0) {
-                shortcutIconLayout = R.layout.system_shortcut_icon_only_start
-            } else if (i == systemShortcuts.size - 1) {
-                shortcutIconLayout = R.layout.system_shortcut_icon_only_end
-                shouldAppendSpacer = false
-            }
-            initializeSystemShortcut(
-                shortcutIconLayout,
-                systemShortcutContainer,
-                systemShortcuts[i],
-                shouldAppendSpacer,
-            )
-        }
-    }
-
-    /**
-     * Inflates and adds [deepShortcutCount] number of DeepShortcutView for the to a new container
-     *
-     * @param deepShortcutCount number of DeepShortcutView instances to add
-     * @param startingHeight height of popup before adding deep shortcuts
-     */
-    private fun addDeepShortcuts(deepShortcutCount: Int, startingHeight: Float) {
-        var height = startingHeight
-        deepShortcutContainer = inflateAndAdd(R.layout.deep_shortcut_container, this)
-        for (i in deepShortcutCount downTo 1) {
-            height += shortcutHeight
-            // when there is limited vertical screen space, limit total popup rows to fit
-            if (
-                height >=
-                    (mActivityContext?.deviceProfile?.deviceProperties?.availableHeightPx ?: 0)
-            )
-                break
-            val v = inflateAndAdd<DeepShortcutView>(R.layout.deep_shortcut, deepShortcutContainer)
-            v.layoutParams.width = containerWidth
-            deepShortcuts.add(v)
-        }
-        updateHiddenShortcuts()
-    }
-
-    private fun updateHiddenShortcuts() {
-        val total = deepShortcuts.size
-        for (i in 0..<total) {
-            val view = deepShortcuts[i]
-            view.visibility = if (i >= PopupPopulator.MAX_SHORTCUTS) GONE else VISIBLE
         }
     }
 
@@ -415,8 +368,6 @@ private constructor(
     }
 
     companion object {
-        private const val SHORTCUT_COLLAPSE_THRESHOLD = 6
-
         /** Returns true if we can show the container. */
         @Deprecated("Left here since some dependent projects are using this method")
         fun canShow(icon: View?, item: ItemInfo?): Boolean {
@@ -465,21 +416,6 @@ private constructor(
                 .filter { shortcut: SystemShortcut<*>? -> shortcut is SystemShortcut.Widgets<*> }
                 .map { it as SystemShortcut.Widgets }
                 .findFirst()
-        }
-
-        /**
-         * Returns list of [systemShortcuts] without the non-collapsible shortcuts.
-         *
-         * @param systemShortcuts list of SystemShortcuts to filter from.
-         * @return systemShortcuts without the Widgets Shortcut.
-         */
-        private fun getCollapsibleSystemShortcuts(
-            systemShortcuts: List<SystemShortcut<*>>
-        ): List<SystemShortcut<*>> {
-            return systemShortcuts
-                .stream()
-                .filter { shortcut: SystemShortcut<*> -> shortcut.mIsCollapsible }
-                .collect(Collectors.toList())
         }
 
         /**
