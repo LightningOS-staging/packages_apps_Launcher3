@@ -47,7 +47,7 @@
         android:id="@+id/ls_popup_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal" />
+        android:orientation="vertical" />
 
     <View
         android:id="@+id/ls_popup_divider"
