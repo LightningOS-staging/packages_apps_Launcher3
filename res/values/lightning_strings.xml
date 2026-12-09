@@ -193,4 +193,9 @@
     <string name="ls_glance_temp_range">H <xliff:g id="high" example="32">%1$s</xliff:g>° · L <xliff:g id="low" example="24">%2$s</xliff:g>°</string>
     <string name="ls_glance_no_events">No more events today</string>
     <string name="ls_glance_calendar_access">Tap to show events</string>
+    <string name="ls_popup_pin">Pin</string>
+    <string name="ls_popup_unpin">Unpin</string>
+    <string name="ls_popup_lock">Lock</string>
+    <string name="ls_popup_unlock">Unlock</string>
+    <string name="ls_lock_auth_title">Unlock to change launcher lock</string>
 </resources>
