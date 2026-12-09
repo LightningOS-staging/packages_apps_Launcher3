@@ -165,6 +165,20 @@
     <string name="ls_drawer_more">More options</string>
     <string name="ls_drawer_menu_settings">Launcher settings</string>
     <string name="ls_drawer_menu_wallpaper">Wallpaper &amp; style</string>
+    <string name="ls_settings_overline" translatable="false">LIGHTNINGOS</string>
+    <string name="ls_settings_title">Launcher</string>
+    <string name="ls_settings_subtitle">Home screen, drawer and icons</string>
+    <string name="ls_settings_back">Back</string>
+    <string name="ls_settings_more">More</string>
+    <string name="ls_row_home_summary">Grid, labels, wallpaper scroll</string>
+    <string name="ls_row_drawer_summary">Pinned row, search, scrollbar</string>
+    <string name="ls_row_icons_summary">Icon pack, size, badges</string>
+    <string name="ls_row_recents_summary">Clear all, memory, actions</string>
+    <string name="ls_row_lock">Launcher lock</string>
+    <string name="ls_row_lock_summary">Locked apps and folders</string>
+    <string name="ls_row_lock_chip">Fingerprint</string>
+    <string name="ls_row_gestures">Gestures &amp; motion</string>
+    <string name="ls_row_gestures_summary">Overscroll, landscape, restart</string>
     <string name="ls_chip_all">All</string>
     <string name="ls_chip_recent">Recent</string>
     <string name="ls_chip_locked">Locked</string>

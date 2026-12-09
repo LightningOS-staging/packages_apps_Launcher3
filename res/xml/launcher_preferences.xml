@@ -15,62 +15,79 @@
 -->
 
 <androidx.preference.PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:launcher="http://schemas.android.com/apk/res-auto">
 
-    <Preference
-        android:key="pref_icon_badging"
-        android:title="@string/icons_category_title"
-        android:summary="@string/icons_category_summary"
-        android:icon="@drawable/ic_homepage_icons">
-    <intent
-            android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
-            android:targetPackage="com.android.launcher3"
-            android:targetClass="com.android.launcher3.settings.SettingsIcons" />
-    </Preference>
+    <com.android.launcher3.settings.LsHeroPreference android:key="ls_hero" />
 
-    <Preference
+    <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_more" />
+
+    <com.android.launcher3.settings.LsRowPreference
         android:key="pref_add_icon_to_home"
         android:title="@string/home_category_title"
-        android:summary="@string/home_category_summary"
-        android:icon="@drawable/ic_homepage_homescreen">
-    <intent
+        android:summary="@string/ls_row_home_summary"
+        android:icon="@drawable/ic_ls_home">
+        <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsHomescreen" />
-    </Preference>
+    </com.android.launcher3.settings.LsRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LsRowPreference
         android:key="app_drawer"
         android:title="@string/app_drawer_category_title"
-        android:summary="@string/app_drawer_category_summary"
-        android:icon="@drawable/ic_homepage_appdrawer">
-    <intent
+        android:summary="@string/ls_row_drawer_summary"
+        android:icon="@drawable/ic_ls_apps">
+        <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsAppDrawer" />
-    </Preference>
+    </com.android.launcher3.settings.LsRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LsRowPreference
+        android:key="pref_icon_badging"
+        android:title="@string/icons_category_title"
+        android:summary="@string/ls_row_icons_summary"
+        android:icon="@drawable/ic_ls_category">
+        <intent
+            android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
+            android:targetPackage="com.android.launcher3"
+            android:targetClass="com.android.launcher3.settings.SettingsIcons" />
+    </com.android.launcher3.settings.LsRowPreference>
+
+    <com.android.launcher3.settings.LsRowPreference
         android:key="recents"
         android:title="@string/recents_category_title"
-        android:summary="@string/recents_category_summary"
-        android:icon="@drawable/ic_homepage_recents">
-    <intent
+        android:summary="@string/ls_row_recents_summary"
+        android:icon="@drawable/ic_ls_view_carousel">
+        <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsRecents" />
-    </Preference>
+    </com.android.launcher3.settings.LsRowPreference>
 
-    <Preference
+    <com.android.launcher3.settings.LsRowPreference
+        android:key="pref_trust_apps"
+        android:title="@string/ls_row_lock"
+        android:summary="@string/ls_row_lock_summary"
+        android:icon="@drawable/ic_ls_lock"
+        launcher:lsChip="@string/ls_row_lock_chip">
+        <intent
+            android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
+            android:targetPackage="com.android.launcher3"
+            android:targetClass="com.android.launcher3.lineage.trust.TrustAppsActivity" />
+    </com.android.launcher3.settings.LsRowPreference>
+
+    <com.android.launcher3.settings.LsRowPreference
         android:key="pref_fixed_landscape_mode"
-        android:title="@string/misc_category_title"
-        android:summary="@string/misc_category_summary"
-        android:icon="@drawable/ic_homepage_misc">
-    <intent
+        android:title="@string/ls_row_gestures"
+        android:summary="@string/ls_row_gestures_summary"
+        android:icon="@drawable/ic_ls_gesture">
+        <intent
             android:action="android.settings.APPLICATION_DETAILS_SETTINGS"
             android:targetPackage="com.android.launcher3"
             android:targetClass="com.android.launcher3.settings.SettingsMisc" />
-    </Preference>
+    </com.android.launcher3.settings.LsRowPreference>
 
     <PreferenceScreen
         android:key="home_search_bar_settings"
