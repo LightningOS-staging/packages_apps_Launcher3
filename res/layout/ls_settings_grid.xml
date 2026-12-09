@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginTop="14dp"
+    android:background="@drawable/bg_ls_settings_card"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <com.android.launcher3.settings.LsGridPreviewView
+        android:id="@+id/ls_grid_preview"
+        android:layout_width="128dp"
+        android:layout_height="244dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.15"
+            android:text="@string/ls_settings_grid"
+            android:textAllCaps="true"
+            android:textColor="@color/materialColorOnSurfaceVariant"
+            android:textFontWeight="800"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/ls_grid_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="google-sans-flex"
+            android:textColor="@color/materialColorOnSurface"
+            android:textFontWeight="720"
+            android:textSize="34sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ls_settings_grid_summary"
+            android:textColor="@color/materialColorOnSurfaceVariant"
+            android:textSize="13sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <GridLayout
+            android:id="@+id/ls_grid_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2" />
+    </LinearLayout>
+</LinearLayout>
