@@ -17,6 +17,7 @@ import android.content.res.ColorStateList
 import android.database.ContentObserver
 import android.provider.CalendarContract
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
@@ -110,11 +111,93 @@ object GlanceUpdater : OmniJawsClient.OmniJawsObserver {
     private fun update(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         val glanceIds = manager.getAppWidgetIds(ComponentName(context, GlanceWidgetProvider::class.java))
-        if (glanceIds.isEmpty()) return
+        val weatherIds = manager.getAppWidgetIds(ComponentName(context, GlanceWeatherProvider::class.java))
+        val calendarIds =
+            manager.getAppWidgetIds(ComponentName(context, GlanceCalendarProvider::class.java))
         val iconSize = context.resources.getDimensionPixelSize(R.dimen.ls_glance_icon_size)
-        val weather = GlanceData.loadWeather(context, iconSize)
-        val event = GlanceData.loadNextEvent(context)
-        manager.updateAppWidget(glanceIds, buildGlance(context, weather, event))
+        val weather =
+            if (glanceIds.isNotEmpty() || weatherIds.isNotEmpty()) {
+                GlanceData.loadWeather(context, iconSize)
+            } else null
+        val event =
+            if (glanceIds.isNotEmpty() || calendarIds.isNotEmpty()) {
+                GlanceData.loadNextEvent(context)
+            } else null
+        if (glanceIds.isNotEmpty()) {
+            manager.updateAppWidget(glanceIds, buildGlance(context, weather, event))
+        }
+        if (weatherIds.isNotEmpty()) {
+            manager.updateAppWidget(weatherIds, buildWeather(context, weather))
+        }
+        if (calendarIds.isNotEmpty()) {
+            manager.updateAppWidget(calendarIds, buildCalendar(context, event))
+        }
+    }
+
+    private fun buildWeather(context: Context, weather: GlanceWeather?): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.ls_glance_weather)
+        views.setOnClickPendingIntent(
+            R.id.ls_glance_weather_root,
+            activity(context, 3, weatherIntent(context)),
+        )
+        if (weather == null) return views
+        views.setImageViewBitmap(R.id.ls_glance_weather_icon, weather.icon)
+        views.setTextViewText(
+            R.id.ls_glance_weather_temp,
+            context.getString(R.string.ls_glance_temp, weather.temperature),
+        )
+        if (weather.high != null && weather.low != null) {
+            views.setTextViewText(
+                R.id.ls_glance_weather_range,
+                context.getString(R.string.ls_glance_temp_range, weather.high, weather.low),
+            )
+        } else {
+            views.setViewVisibility(R.id.ls_glance_weather_range, View.GONE)
+        }
+        return views
+    }
+
+    private fun buildCalendar(context: Context, event: GlanceEvent?): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.ls_glance_calendar)
+        views.setOnClickPendingIntent(
+            R.id.ls_glance_calendar_root,
+            activity(context, 4, calendarAppIntent()),
+        )
+        when {
+            !GlanceData.hasCalendarAccess(context) -> {
+                views.setTextViewText(
+                    R.id.ls_glance_calendar_title,
+                    context.getString(R.string.ls_glance_calendar_access),
+                )
+                views.setOnClickPendingIntent(
+                    R.id.ls_glance_calendar_chip,
+                    activity(
+                        context,
+                        5,
+                        Intent(context, GlanceCalendarAccessActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    ),
+                )
+            }
+            event != null -> {
+                views.setTextViewText(R.id.ls_glance_calendar_title, event.title)
+                views.setTextViewText(
+                    R.id.ls_glance_calendar_time,
+                    DateUtils.formatDateRange(
+                        context,
+                        event.begin,
+                        event.end,
+                        DateUtils.FORMAT_SHOW_TIME,
+                    ),
+                )
+                views.setViewVisibility(R.id.ls_glance_calendar_time, View.VISIBLE)
+                views.setOnClickPendingIntent(
+                    R.id.ls_glance_calendar_chip,
+                    activity(context, 6, eventIntent(event)),
+                )
+            }
+        }
+        return views
     }
 
     private fun buildGlance(
