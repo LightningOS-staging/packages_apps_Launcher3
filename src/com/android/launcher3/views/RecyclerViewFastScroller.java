@@ -173,7 +173,7 @@ public class RecyclerViewFastScroller extends View {
 
         mFastScrollerLocation = FastScrollerLocation.UNKNOWN_SCROLLER;
         mTrackPaint = new Paint();
-        mTrackPaint.setColor(Themes.getAttrColor(context, android.R.attr.textColorPrimary));
+        mTrackPaint.setColor(context.getColor(R.color.materialColorOutline));
         mTrackPaint.setAlpha(MAX_TRACK_ALPHA);
 
         mThumbColor = Themes.getColorAccent(context);
@@ -204,8 +204,10 @@ public class RecyclerViewFastScroller extends View {
     /** Sets the popup view to show while the scroller is being dragged */
     public void setPopupView(TextView popupView) {
         mPopupView = popupView;
+        Paint popupPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        popupPaint.setColor(getContext().getColor(R.color.materialColorPrimaryContainer));
         mPopupView.setBackground(
-                new FastScrollThumbDrawable(mThumbPaint, Utilities.isRtl(getResources())));
+                new FastScrollThumbDrawable(popupPaint, Utilities.isRtl(getResources())));
     }
 
     public void setRecyclerView(FastScrollRecyclerView rv) {
