@@ -776,6 +776,7 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
                         } else {
                             db.addProtectedApp(mPackageName);
                         }
+                        mOriginalView.invalidate();
                     });
         }
     }

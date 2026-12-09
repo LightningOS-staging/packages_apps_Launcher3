@@ -26,6 +26,10 @@
     <dimen name="ls_drawer_pinned_radius">28dp</dimen>
     <dimen name="ls_drawer_pinned_padding_top">14dp</dimen>
     <dimen name="ls_drawer_pinned_padding_bottom">12dp</dimen>
+    <dimen name="ls_lock_badge_size">24dp</dimen>
+    <dimen name="ls_lock_badge_icon">15dp</dimen>
+    <dimen name="ls_lock_badge_ring">3dp</dimen>
+    <dimen name="ls_lock_badge_offset">4dp</dimen>
     <dimen name="ls_section_diamond_size">9dp</dimen>
     <dimen name="ls_section_diamond_radius">3dp</dimen>
     <dimen name="ls_section_label_start">22dp</dimen>
