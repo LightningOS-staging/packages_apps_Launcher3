@@ -38,6 +38,7 @@ import androidx.annotation.VisibleForTesting;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
+import com.android.launcher3.allapps.DrawerChipsRow;
 import com.android.launcher3.allapps.FloatingHeaderRow;
 import com.android.launcher3.allapps.FloatingHeaderView;
 import com.android.launcher3.util.Themes;
@@ -69,6 +70,7 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
     private boolean mAllAppsLabelEnabled;
 
     private FloatingHeaderView mParent;
+    private int mLabelRes;
     private boolean mTabsHidden;
     private FloatingHeaderRow[] mRows = FloatingHeaderRow.NO_ROWS;
 
@@ -226,14 +228,18 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
     }
 
     private Layout getAllAppsLabelLayout() {
-        if (mAllAppsLabelLayout == null) {
+        DrawerChipsRow chips =
+                mParent == null ? null : mParent.findFixedRowByType(DrawerChipsRow.class);
+        int labelRes = chips == null ? R.string.all_apps_label : chips.getSectionLabel();
+        if (mAllAppsLabelLayout == null || labelRes != mLabelRes) {
+            mLabelRes = labelRes;
             mPaint.setAntiAlias(true);
             mPaint.setTypeface(Typeface.create(Typeface.DEFAULT, 800, false));
             mPaint.setLetterSpacing(0.15f);
             mPaint.setTextSize(
                     getResources().getDimensionPixelSize(R.dimen.ls_section_label_text_size));
 
-            CharSequence allAppsLabelText = getResources().getString(R.string.all_apps_label)
+            CharSequence allAppsLabelText = getResources().getString(labelRes)
                     .toUpperCase(getResources().getConfiguration().getLocales().get(0));
             mAllAppsLabelLayout = StaticLayout.Builder.obtain(
                             allAppsLabelText, 0, allAppsLabelText.length(), mPaint,

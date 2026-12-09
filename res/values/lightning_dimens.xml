@@ -16,6 +16,12 @@
     <dimen name="ls_drawer_search_padding_end">66dp</dimen>
     <dimen name="ls_drawer_more_size">48dp</dimen>
     <dimen name="ls_drawer_more_space">56dp</dimen>
+    <dimen name="ls_drawer_chip_height">36dp</dimen>
+    <dimen name="ls_drawer_chip_radius">18dp</dimen>
+    <dimen name="ls_drawer_chip_icon">18dp</dimen>
+    <dimen name="ls_drawer_chip_gap">8dp</dimen>
+    <dimen name="ls_drawer_chips_row_height">48dp</dimen>
+    <dimen name="ls_drawer_chips_padding">16dp</dimen>
     <dimen name="ls_section_diamond_size">9dp</dimen>
     <dimen name="ls_section_diamond_radius">3dp</dimen>
     <dimen name="ls_section_label_start">22dp</dimen>
