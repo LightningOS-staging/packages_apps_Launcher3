@@ -25,7 +25,9 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -98,6 +100,8 @@ public class Hotseat extends CellLayout implements Insettable {
     private final MultiPropertyFactory mIconsTranslationXFactory;
 
     private final @Nullable View mQsb;
+
+    private @Nullable Drawable mDockBackground;
 
     public Hotseat(Context context) {
         this(context, null);
@@ -332,6 +336,32 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         // Always let touch follow through to Workspace.
         return false;
+    }
+
+    public void setDockBackground(int alpha) {
+        mDockBackground = getContext().getDrawable(R.drawable.bkg_appseat).mutate();
+        mDockBackground.setAlpha(alpha);
+        setWillNotDraw(false);
+        invalidate();
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        if (mDockBackground != null && !mHasVerticalHotseat) {
+            View icons = getShortcutsAndWidgets();
+            int iconSize = mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx();
+            int side = getResources().getDimensionPixelSize(R.dimen.ls_dock_side_margin);
+            int top = icons.getTop() + (icons.getHeight() - iconSize) / 2
+                    - getResources().getDimensionPixelSize(R.dimen.ls_dock_padding_top);
+            int bottom = mQsb != null && mQsb.getVisibility() == View.VISIBLE
+                    ? mQsb.getBottom()
+                            - getResources().getDimensionPixelSize(R.dimen.ls_dock_search_inset)
+                    : icons.getTop() + (icons.getHeight() + iconSize) / 2;
+            bottom += getResources().getDimensionPixelSize(R.dimen.ls_dock_padding_bottom);
+            mDockBackground.setBounds(side, top, getWidth() - side, bottom);
+            mDockBackground.draw(canvas);
+        }
+        super.dispatchDraw(canvas);
     }
 
     @Override
