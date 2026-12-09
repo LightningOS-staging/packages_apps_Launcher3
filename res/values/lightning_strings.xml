@@ -154,4 +154,9 @@
     <!-- Dark Status Bar -->
     <string name="perf_dark_status_bar_title">Dark status bar</string>
     <string name="perf_dark_status_bar_summary">Always use dark status bar on home screen</string>
+    <string name="cookie_shape_title">Cookie</string>
+    <string name="squircle_shape_title">Squircle</string>
+    <string name="clover_shape_title">Clover</string>
+    <string name="sunny_shape_title">Sunny</string>
+    <string name="gem_shape_title">Gem</string>
 </resources>
