@@ -50,6 +50,7 @@ import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -101,6 +102,7 @@ import com.android.launcher3.icons.FastBitmapDrawable;
 import com.android.launcher3.icons.IconCache.ItemInfoUpdateReceiver;
 import com.android.launcher3.icons.PlaceHolderDrawableDelegate;
 import com.android.launcher3.icons.cache.CacheLookupFlag;
+import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
@@ -209,6 +211,8 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     @ViewDebug.ExportedProperty(category = "launcher")
     private DotInfo mDotInfo;
     private final DotRenderer mDotRenderer;
+    private Drawable mLockBadge;
+    private Paint mLockBadgePaint;
     @ViewDebug.ExportedProperty(category = "launcher", deepExport = true)
     protected final DotRenderer.DrawParams mDotParams;
     private Animator mDotScaleAnim;
@@ -948,7 +952,38 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
         super.onDraw(canvas);
         drawDotIfNecessary(canvas);
+        drawLockBadgeIfNecessary(canvas);
         drawRunningAppIndicatorIfNecessary(canvas);
+    }
+
+    private void drawLockBadgeIfNecessary(Canvas canvas) {
+        if (mDisplay != DISPLAY_ALL_APPS || !(getTag() instanceof ItemInfo info)
+                || info.getTargetPackage() == null
+                || !TrustDatabaseHelper.getInstance(getContext())
+                        .isPackageProtected(info.getTargetPackage())) {
+            return;
+        }
+        if (mLockBadge == null) {
+            mLockBadge = getContext().getDrawable(R.drawable.ic_ls_lock).mutate();
+            mLockBadge.setTint(getContext().getColor(R.color.materialColorOnPrimary));
+            mLockBadgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
+        Resources res = getResources();
+        float radius = res.getDimension(R.dimen.ls_lock_badge_size) / 2f;
+        float ring = res.getDimension(R.dimen.ls_lock_badge_ring);
+        float offset = res.getDimension(R.dimen.ls_lock_badge_offset);
+        int iconSize = res.getDimensionPixelSize(R.dimen.ls_lock_badge_icon);
+        Rect bounds = new Rect();
+        getIconBounds(bounds);
+        float cx = bounds.right + offset - radius + getScrollX();
+        float cy = bounds.bottom + offset - radius + getScrollY();
+        mLockBadgePaint.setColor(getContext().getColor(R.color.materialColorSurfaceContainerLow));
+        canvas.drawCircle(cx, cy, radius + ring, mLockBadgePaint);
+        mLockBadgePaint.setColor(getContext().getColor(R.color.materialColorPrimary));
+        canvas.drawCircle(cx, cy, radius, mLockBadgePaint);
+        mLockBadge.setBounds(Math.round(cx - iconSize / 2f), Math.round(cy - iconSize / 2f),
+                Math.round(cx + iconSize / 2f), Math.round(cy + iconSize / 2f));
+        mLockBadge.draw(canvas);
     }
 
     protected void drawSelectedBackgroundIfNecessary(Canvas canvas) {
