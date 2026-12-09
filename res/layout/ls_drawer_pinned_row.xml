@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<com.android.launcher3.allapps.PinnedAppsRow xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ls_drawer_pinned"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/ls_drawer_chips_padding"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ls_drawer_pinned_label_height"
+        android:drawablePadding="@dimen/ls_section_label_gap"
+        android:drawableStart="@drawable/ls_section_diamond"
+        android:gravity="center_vertical"
+        android:letterSpacing="0.15"
+        android:paddingStart="6dp"
+        android:paddingTop="10dp"
+        android:text="@string/ls_section_pinned"
+        android:textAllCaps="true"
+        android:textColor="@color/materialColorOnSurfaceVariant"
+        android:textFontWeight="800"
+        android:textSize="@dimen/ls_section_label_text_size" />
+
+    <LinearLayout
+        android:id="@+id/ls_drawer_pinned_apps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ls_drawer_pinned"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingTop="@dimen/ls_drawer_pinned_padding_top"
+        android:paddingBottom="@dimen/ls_drawer_pinned_padding_bottom" />
+</com.android.launcher3.allapps.PinnedAppsRow>

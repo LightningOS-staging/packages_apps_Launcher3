@@ -179,6 +179,7 @@
     <string name="ls_chip_recent">Recent</string>
     <string name="ls_chip_locked">Locked</string>
     <string name="ls_chip_work">Work</string>
+    <string name="ls_section_pinned">Pinned</string>
     <string name="ls_section_recent">Used today</string>
     <string name="ls_section_locked">Locked apps</string>
     <string name="ls_section_work">Work profile</string>

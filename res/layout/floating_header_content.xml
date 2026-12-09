@@ -19,4 +19,6 @@
         android:id="@+id/ls_drawer_chips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
+
+    <include layout="@layout/ls_drawer_pinned_row" />
 </merge>

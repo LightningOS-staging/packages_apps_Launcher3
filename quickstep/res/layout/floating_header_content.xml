@@ -6,6 +6,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+    <include layout="@layout/ls_drawer_pinned_row" />
+
     <com.android.launcher3.appprediction.PredictionRowView
         android:id="@+id/prediction_row"
         android:layout_width="match_parent"
