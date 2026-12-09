@@ -19,6 +19,7 @@ package com.android.launcher3.qsb
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.android.launcher3.Hotseat
 import com.android.launcher3.R
 import javax.inject.Inject
 
@@ -26,7 +27,9 @@ import javax.inject.Inject
 open class QsbWidgetFactory @Inject constructor() {
 
     open fun createView(container: ViewGroup): View {
-        return LayoutInflater.from(container.context)
-            .inflate(R.layout.qsb_container_hotseat, container, false)
+        val layout =
+            if (container is Hotseat) R.layout.lightning_dock_search
+            else R.layout.qsb_container_hotseat
+        return LayoutInflater.from(container.context).inflate(layout, container, false)
     }
 }
