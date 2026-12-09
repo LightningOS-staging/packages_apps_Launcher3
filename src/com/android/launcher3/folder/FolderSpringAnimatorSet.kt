@@ -340,7 +340,7 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
                 )
                 // Fade in the folder name, as the text can overlap the icons when grid size is
                 // small.
-                folder.folderName.alpha = if (animationData.isOpening) 0f else 1f
+                folder.mHeader.alpha = if (animationData.isOpening) 0f else 1f
                 playSpringAnimation(
                     context = folder.context,
                     animatorSet = animatorSet,
@@ -352,7 +352,7 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
                     endValue = 1f,
                     minVisibleChange = MIN_VISIBLE_CHANGE_ALPHA,
                     property = LauncherAnimUtils.VIEW_ALPHA,
-                    view = folderName,
+                    view = mHeader,
                 )
             }
         }
