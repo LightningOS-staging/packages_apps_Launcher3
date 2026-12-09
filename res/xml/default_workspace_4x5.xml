@@ -60,8 +60,8 @@
 
     <!-- Screen 0 -->
     <appwidget
-        launcher:packageName="com.google.android.googlequicksearchbox"
-        launcher:className="com.google.android.googlequicksearchbox.SearchWidgetProvider"
+        launcher:packageName="com.android.launcher3"
+        launcher:className="com.android.launcher3.glance.GlanceWidgetProvider"
         launcher:screen="0"
         launcher:x="0"
         launcher:y="0"
@@ -69,12 +69,21 @@
         launcher:spanY="1" />
 
     <appwidget
-        launcher:packageName="com.android.deskclock"
-        launcher:className="com.android.alarmclock.DigitalAppWidgetProvider"
+        launcher:packageName="com.android.launcher3"
+        launcher:className="com.android.launcher3.glance.GlanceWeatherProvider"
         launcher:screen="0"
         launcher:x="0"
         launcher:y="1"
-        launcher:spanX="4"
+        launcher:spanX="2"
+        launcher:spanY="2" />
+
+    <appwidget
+        launcher:packageName="com.android.launcher3"
+        launcher:className="com.android.launcher3.glance.GlanceCalendarProvider"
+        launcher:screen="0"
+        launcher:x="2"
+        launcher:y="1"
+        launcher:spanX="2"
         launcher:spanY="2" />
 
     <!-- Google folder -->
