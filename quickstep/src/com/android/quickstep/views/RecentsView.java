@@ -140,6 +140,7 @@ import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.MotionEventsUtils;
 import com.android.launcher3.PagedView;
 import com.android.launcher3.R;
@@ -493,6 +494,7 @@ public abstract class RecentsView<
     private static final float SIGNIFICANT_MOVE_SCREEN_WIDTH_PERCENTAGE = 0.15f;
 
     private static final float FOREGROUND_SCRIM_TINT = 0.32f;
+    private static final float CARD_STACK_SPACING = 0.42f;
 
     protected final BaseContainerInterface<STATE_TYPE, ?> mContainerInterface;
     @Nullable
@@ -561,6 +563,7 @@ public abstract class RecentsView<
     private boolean mOverlayEnabled;
     protected boolean mFreezeViewVisibility;
     private boolean mOverviewGridEnabled;
+    private boolean mCardStack;
     private boolean mOverviewFullscreenEnabled;
     private boolean mOverviewSelectEnabled;
 
@@ -923,6 +926,7 @@ public abstract class RecentsView<
         setOrientationHandler(mOrientationState.getOrientationHandler());
         mIsRtl = getPagedOrientationHandler().getRecentsRtlSetting(getResources());
         setLayoutDirection(mIsRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        setChildrenDrawingOrderEnabled(true);
         mSplitPlaceholderSize = getResources().getDimensionPixelSize(
                 R.dimen.split_placeholder_size);
         mSplitPlaceholderInset = getResources().getDimensionPixelSize(
@@ -2393,8 +2397,23 @@ public abstract class RecentsView<
         int scroll = getPagedOrientationHandler().getPrimaryScroll(this);
         mClearAllButton.onRecentsViewScroll(scroll, mOverviewGridEnabled);
 
+        mCardStack = !mOverviewGridEnabled && LauncherPrefs.RECENTS_CARD_STACK.get(getContext());
+        float center = getScrollX() + getWidth() / 2f;
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i) instanceof TaskView taskView) {
+                float offset = taskView.getLeft() + taskView.getWidth() / 2f - center;
+                taskView.setStackTranslationX(mCardStack && offset < 0
+                        ? -offset * (1 - CARD_STACK_SPACING) : 0);
+            }
+        }
+
         // Clear all button alpha was set by the previous line.
         mActionsView.getIndexScrollAlpha().updateValue(1 - mClearAllButton.getScrollAlpha());
+    }
+
+    @Override
+    protected int getChildDrawingOrder(int childCount, int drawingPosition) {
+        return mCardStack && mIsRtl ? childCount - 1 - drawingPosition : drawingPosition;
     }
 
     @Override
