@@ -35,4 +35,7 @@
     <dimen name="ls_folder_tone_gap">10dp</dimen>
     <dimen name="ls_folder_tone_ring">2dp</dimen>
     <dimen name="ls_folder_tone_ring_gap">3dp</dimen>
+    <dimen name="ls_folder_add_height">48dp</dimen>
+    <dimen name="ls_folder_add_margin">12dp</dimen>
+    <dimen name="ls_folder_add_radius">24dp</dimen>
 </resources>
