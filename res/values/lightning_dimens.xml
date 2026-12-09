@@ -22,6 +22,10 @@
     <dimen name="ls_drawer_chip_gap">8dp</dimen>
     <dimen name="ls_drawer_chips_row_height">48dp</dimen>
     <dimen name="ls_drawer_chips_padding">16dp</dimen>
+    <dimen name="ls_drawer_pinned_label_height">44dp</dimen>
+    <dimen name="ls_drawer_pinned_radius">28dp</dimen>
+    <dimen name="ls_drawer_pinned_padding_top">14dp</dimen>
+    <dimen name="ls_drawer_pinned_padding_bottom">12dp</dimen>
     <dimen name="ls_section_diamond_size">9dp</dimen>
     <dimen name="ls_section_diamond_radius">3dp</dimen>
     <dimen name="ls_section_label_start">22dp</dimen>

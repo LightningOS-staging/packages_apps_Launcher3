@@ -75,15 +75,19 @@ public class DrawerChipsRow extends LinearLayout implements FloatingHeaderRow {
         return SECTIONS[mSelected];
     }
 
+    public int getSelected() {
+        return mSelected;
+    }
+
     void reset() {
         mSelected = ALL;
-        updateChips();
+        updatePinned();
     }
 
     void onPageChanged(boolean workPage) {
         if (workPage != (mSelected == WORK)) {
             mSelected = workPage ? WORK : ALL;
-            updateChips();
+            updatePinned();
         }
     }
 
@@ -92,10 +96,19 @@ public class DrawerChipsRow extends LinearLayout implements FloatingHeaderRow {
             return;
         }
         mSelected = index;
-        updateChips();
+        updatePinned();
         ((ActivityAllAppsContainerView<?>) mParent.getParent()).setDrawerChip(index);
         for (int i = 0; i < mParent.getChildCount(); i++) {
             mParent.getChildAt(i).invalidate();
+        }
+    }
+
+    private void updatePinned() {
+        updateChips();
+        PinnedAppsRow pinned =
+                mParent == null ? null : mParent.findFixedRowByType(PinnedAppsRow.class);
+        if (pinned != null) {
+            pinned.updateVisibility();
         }
     }
 
