@@ -17,7 +17,6 @@
 package com.android.launcher3.deviceprofile
 
 import android.content.res.Resources
-import com.android.launcher3.Flags
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
 import com.android.launcher3.deviceprofile.parser.DeviceTypedMap.INDEX_DEFAULT
@@ -96,7 +95,7 @@ data class HotseatProfileInitialValues(
             var qsbSpace: Int
             var minQsbMargin: Int
 
-            if (showQsbInHotseat || !Flags.enableFixedQsbAtBottom()) {
+            if (showQsbInHotseat) {
                 // For foldable (two panel), we inline the qsb if we have the screen open and we are
                 // in
                 // either Landscape or Portrait. This cal also be disabled in the device_profile.xml
