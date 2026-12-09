@@ -446,6 +446,15 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             mFolderName.selectAll();
             mFolderName.showKeyboard();
         });
+        findViewById(R.id.ls_folder_lock).setOnClickListener(v -> {
+            boolean locked = mInfo.hasOption(FolderInfo.FLAG_LOCKED);
+            Utilities.showLockScreen(getContext(),
+                    getContext().getString(R.string.ls_lock_auth_title), () -> {
+                        mInfo.setOption(FolderInfo.FLAG_LOCKED, !locked,
+                                mActivityContext.getModelWriter());
+                        applyTone();
+                    });
+        });
         mFolderName.setOnBackKeyListener(this);
         mFolderName.setOnEditorActionListener(this);
         mFolderName.setSelectAllOnFocus(true);
@@ -1538,6 +1547,13 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         rename.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(
                 R.color.ls_folder_chip)));
         rename.setImageTintList(ColorStateList.valueOf(on));
+        ImageView lock = findViewById(R.id.ls_folder_lock);
+        boolean locked = mInfo.hasOption(FolderInfo.FLAG_LOCKED);
+        lock.setImageResource(locked ? R.drawable.ic_ls_lock : R.drawable.ic_ls_lock_open);
+        lock.setContentDescription(getContext().getString(
+                locked ? R.string.ls_folder_unlock : R.string.ls_folder_lock));
+        lock.setBackgroundTintList(rename.getBackgroundTintList());
+        lock.setImageTintList(ColorStateList.valueOf(on));
         TextView title = findViewById(R.id.ls_folder_tones_title);
         title.setTextColor(on);
         title.setCompoundDrawableTintList(ColorStateList.valueOf(on));
