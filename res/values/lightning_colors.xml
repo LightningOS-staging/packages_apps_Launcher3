@@ -5,4 +5,5 @@
 -->
 <resources>
     <color name="ls_dock_search">#E6FFFFFF</color>
+    <color name="ls_dock">#FFFFFF</color>
 </resources>
