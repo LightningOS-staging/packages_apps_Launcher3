@@ -16,4 +16,9 @@
     <dimen name="ls_drawer_search_padding_end">66dp</dimen>
     <dimen name="ls_drawer_more_size">48dp</dimen>
     <dimen name="ls_drawer_more_space">56dp</dimen>
+    <dimen name="ls_section_diamond_size">9dp</dimen>
+    <dimen name="ls_section_diamond_radius">3dp</dimen>
+    <dimen name="ls_section_label_start">22dp</dimen>
+    <dimen name="ls_section_label_gap">8dp</dimen>
+    <dimen name="ls_section_label_text_size">12sp</dimen>
 </resources>
