@@ -28,6 +28,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Paint.Style;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -81,6 +82,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
 
     // This is used to optimize the onDraw method by not constructing a new RectF each draw.
     private static final RectF sTempRect = new RectF();
+    private static final String WAVY_TAG = "wavy";
     private static final RectF sLastActiveRect = new RectF();
 
     private static final FloatProperty<PageIndicatorDots> CURRENT_POSITION =
@@ -114,6 +116,10 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
 
     private final Handler mDelayedPaginationFadeHandler = new Handler(Looper.getMainLooper());
     private final float mDotRadius;
+    private final boolean mWavy;
+    private final float mActiveExtra;
+    private final Paint mWavePaint;
+    private final Path mWavePath = new Path();
     private final float mGapWidth;
     private final float mCircleGap;
     private final boolean mIsRtl;
@@ -165,6 +171,13 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
         mDotRadius = getResources().getDimension(R.dimen.page_indicator_dot_size) / 2;
         mGapWidth = getResources().getDimension(R.dimen.page_indicator_gap_width);
         mCircleGap = mDotRadius * 2 + mGapWidth;
+        mWavy = WAVY_TAG.equals(getTag());
+        mActiveExtra = mWavy ? 4f : 1.5f;
+        mWavePaint = new Paint(mPaginationPaint);
+        mWavePaint.setStyle(Style.STROKE);
+        mWavePaint.setStrokeCap(Paint.Cap.ROUND);
+        mWavePaint.setStrokeJoin(Paint.Join.ROUND);
+        mWavePaint.setStrokeWidth(getResources().getDimension(R.dimen.ls_page_wave_stroke));
         setOutlineProvider(new MyOutlineProver());
         mIsRtl = Utilities.isRtl(getResources());
     }
@@ -422,7 +435,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
         int width = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY ?
                 MeasureSpec.getSize(widthMeasureSpec) :
                         // #ofGaps*gap_size + (#ofDots + 1 for double size dot)*dot_size
-                (int) (((mNumPages - 1) * mGapWidth) + ((1 + mNumPages) * mDotRadius * 2));
+                (int) (((mNumPages - 1) * mGapWidth) + ((mActiveExtra + mNumPages) * mDotRadius * 2));
         int height = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
                 ? MeasureSpec.getSize(heightMeasureSpec)
                 : (int) (HEIGHT_MULTIPLIER * mDotRadius);
@@ -448,7 +461,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
         int alpha = mPaginationPaint.getAlpha();
 
         if (mEntryAnimationRadiusFactors != null) {
-            x -= mDotRadius;
+            x -= mActiveExtra * mDotRadius;
             if (mIsRtl) {
                 x = getWidth() - x;
                 circleGap = -circleGap;
@@ -459,19 +472,18 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
             for (int i = 0; i < mEntryAnimationRadiusFactors.length; i++) {
                 if (i == mActivePage) {
                     if (mIsRtl) {
-                        sTempRect.left = x - (mDotRadius * 3);
+                        sTempRect.left = x + mDotRadius - (mActiveExtra + 1) * mDotRadius * 2;
                         sTempRect.right = x + mDotRadius;
-                        x += circleGap - (mDotRadius * 2);
+                        x += circleGap - (mActiveExtra * mDotRadius * 2);
                     } else {
                         sTempRect.left = x - mDotRadius;
-                        sTempRect.right = x + (mDotRadius * 3);
-                        x += circleGap + (mDotRadius * 2);
+                        sTempRect.right = x - mDotRadius + (mActiveExtra + 1) * mDotRadius * 2;
+                        x += circleGap + (mActiveExtra * mDotRadius * 2);
                     }
                     scale(sTempRect, mEntryAnimationRadiusFactors[i]);
                     float scaledRadius = mDotRadius * mEntryAnimationRadiusFactors[i];
                     mPaginationPaint.setAlpha(PAGE_INDICATOR_ALPHA);
-                    canvas.drawRoundRect(sTempRect, scaledRadius, scaledRadius,
-                            mPaginationPaint);
+                    drawSegment(canvas, sTempRect, scaledRadius);
                 } else {
                     mPaginationPaint.setAlpha(DOT_ALPHA);
                     canvas.drawCircle(x, y, mDotRadius * mEntryAnimationRadiusFactors[i],
@@ -486,7 +498,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
             float diameter = 2 * mDotRadius;
             sTempRect.top = y - mDotRadius;
             sTempRect.bottom = y + mDotRadius;
-            sTempRect.left = x - diameter;
+            sTempRect.left = x - diameter * (mActiveExtra + 1) / 2;
 
             float currentPosition = mCurrentPosition;
             float lastPosition = mLastPosition;
@@ -519,7 +531,7 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
                 mPaginationPaint.setAlpha(i == lastPosition ? alpha - alphaAdjustment
                         : i == finalPosition ? nonActiveAlpha + alphaAdjustment
                                 : nonActiveAlpha);
-                sTempRect.right = sTempRect.left + diameter + (diameter
+                sTempRect.right = sTempRect.left + diameter + (diameter * mActiveExtra
                         * (i == lastPosition ? 1 - progress
                         : i == finalPosition ? progress : 0));
 
@@ -559,13 +571,36 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
                         invalidateOutline();
                     }
                 }
-                canvas.drawRoundRect(sTempRect, mDotRadius, mDotRadius, mPaginationPaint);
+                drawSegment(canvas, sTempRect, mDotRadius);
 
                 sTempRect.left = x;
             }
         }
         // Reset the alpha so it doesn't become progressively more transparent each onDraw call
         mPaginationPaint.setAlpha(alpha);
+    }
+
+    private void drawSegment(Canvas canvas, RectF rect, float radius) {
+        if (!mWavy || rect.width() < rect.height() * 2) {
+            canvas.drawRoundRect(rect, radius, radius, mPaginationPaint);
+            return;
+        }
+        float stroke = mWavePaint.getStrokeWidth();
+        float start = rect.left + stroke / 2;
+        float end = rect.right - stroke / 2;
+        float mid = rect.centerY();
+        float amplitude = rect.height() * 0.7f;
+        int halves = Math.max(2, Math.round((end - start) / (rect.height() * 0.57f)));
+        float step = (end - start) / halves;
+        mWavePath.reset();
+        mWavePath.moveTo(start, mid);
+        for (int i = 0; i < halves; i++) {
+            float peak = i % 2 == 0 ? mid - amplitude : mid + amplitude;
+            mWavePath.quadTo(start + step * (i + 0.5f), peak, start + step * (i + 1), mid);
+        }
+        mWavePaint.setColor(mPaginationPaint.getColor());
+        mWavePaint.setAlpha(mPaginationPaint.getAlpha());
+        canvas.drawPath(mWavePath, mWavePaint);
     }
 
     private static void scale(RectF rect, float factor) {
