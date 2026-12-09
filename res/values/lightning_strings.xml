@@ -183,7 +183,20 @@
     <string name="ls_settings_grid_summary">Columns × rows</string>
     <string name="ls_settings_grid_size"><xliff:g id="columns" example="4">%1$d</xliff:g> × <xliff:g id="rows" example="5">%2$d</xliff:g></string>
     <string name="ls_settings_icon_shape">Icon shape</string>
+    <string name="ls_settings_quick_tweaks">Quick tweaks</string>
+    <string name="ls_settings_recents_style">Recents style</string>
     <string name="ls_settings_more">More</string>
+    <string name="ls_settings_on">On</string>
+    <string name="ls_settings_off">Off</string>
+    <string name="ls_settings_pill">Pill</string>
+    <string name="ls_tweak_themed">Themed icons</string>
+    <string name="ls_tweak_dock">Dock background</string>
+    <string name="ls_tweak_dock_search">Search in dock</string>
+    <string name="ls_tweak_blur">Drawer blur</string>
+    <string name="ls_recents_regular">Regular</string>
+    <string name="ls_recents_regular_summary">Swipe sideways through apps</string>
+    <string name="ls_recents_stack">Card stack</string>
+    <string name="ls_recents_stack_summary">Cards overlap as you swipe</string>
     <string name="ls_row_home_summary">Grid, labels, wallpaper scroll</string>
     <string name="ls_row_drawer_summary">Pinned row, search, scrollbar</string>
     <string name="ls_row_icons_summary">Icon pack, size, badges</string>
