@@ -24,6 +24,9 @@ import android.database.sqlite.SQLiteOpenHelper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class TrustDatabaseHelper extends SQLiteOpenHelper {
     private static final int DATABASE_VERSION = 1;
     private static final String DATABASE_NAME = "trust_apps_db";
@@ -36,6 +39,8 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
 
     @Nullable
     private static TrustDatabaseHelper sSingleton;
+
+    private Set<String> mProtectedPackages;
 
     private TrustDatabaseHelper(@NonNull Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -92,7 +97,7 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    public void addProtectedApp(@NonNull String packageName) {
+    public synchronized void addProtectedApp(@NonNull String packageName) {
         if (isPackageProtected(packageName)) {
             return;
         }
@@ -112,6 +117,7 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
                 db.insertOrThrow(TABLE_NAME, null, values);
             }
             db.setTransactionSuccessful();
+            getProtectedPackages().add(packageName);
         } catch (Exception e) {
             // Ignored
         } finally {
@@ -141,7 +147,7 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    public void removeProtectedApp(@NonNull String packageName) {
+    public synchronized void removeProtectedApp(@NonNull String packageName) {
         if (!isPackageProtected(packageName)) {
             return;
         }
@@ -155,6 +161,7 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
 
             db.update(TABLE_NAME, values, KEY_PKGNAME + " = ?", new String[]{packageName});
             db.setTransactionSuccessful();
+            getProtectedPackages().remove(packageName);
         } catch (Exception e) {
             // Ignored
         } finally {
@@ -199,22 +206,23 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
         return result;
     }
 
-    public boolean isPackageProtected(@NonNull String packageName) {
-        String query = String.format("SELECT * FROM %s WHERE %s = ? AND %s = ?", TABLE_NAME,
-                KEY_PKGNAME, KEY_PROTECTED);
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.rawQuery(query, new String[]{packageName, String.valueOf(1)});
-        boolean result = false;
-        try {
-            result = cursor.getCount() != 0;
-        } catch (Exception e) {
-            // Ignored
-        } finally {
-            if (cursor != null && !cursor.isClosed()) {
-                cursor.close();
+    public synchronized boolean isPackageProtected(@NonNull String packageName) {
+        return getProtectedPackages().contains(packageName);
+    }
+
+    private Set<String> getProtectedPackages() {
+        if (mProtectedPackages == null) {
+            mProtectedPackages = new HashSet<>();
+            String query = String.format("SELECT %s FROM %s WHERE %s = 1", KEY_PKGNAME,
+                    TABLE_NAME, KEY_PROTECTED);
+            try (Cursor cursor = getReadableDatabase().rawQuery(query, null)) {
+                while (cursor.moveToNext()) {
+                    mProtectedPackages.add(cursor.getString(0));
+                }
+            } catch (Exception e) {
+                // Ignored
             }
         }
-
-        return result;
+        return mProtectedPackages;
     }
 }

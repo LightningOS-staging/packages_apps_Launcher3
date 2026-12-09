@@ -22,9 +22,7 @@ import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
 import com.android.launcher3.model.data.ItemInfo;
 
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -125,11 +123,8 @@ public class DrawerChipsRow extends LinearLayout implements FloatingHeaderRow {
         }
         if (chip == LOCKED) {
             TrustDatabaseHelper db = TrustDatabaseHelper.getInstance(context);
-            Map<String, Boolean> locked = new HashMap<>();
-            return info -> {
-                String pkg = info.getTargetPackage();
-                return pkg != null && locked.computeIfAbsent(pkg, db::isPackageProtected);
-            };
+            return info -> info.getTargetPackage() != null
+                    && db.isPackageProtected(info.getTargetPackage());
         }
         return null;
     }
