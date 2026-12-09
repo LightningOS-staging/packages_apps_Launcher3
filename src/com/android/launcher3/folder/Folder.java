@@ -36,6 +36,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.appwidget.AppWidgetHostView;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -91,6 +92,7 @@ import com.android.launcher3.ShortcutAndWidgetContainer;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.accessibility.AccessibleDragListenerAdapter;
 import com.android.launcher3.accessibility.FolderAccessibilityHelper;
+import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.anim.KeyboardInsetAnimationCallback;
 import com.android.launcher3.compat.AccessibilityManagerCompat;
 import com.android.launcher3.composelib.components.Direction;
@@ -109,6 +111,7 @@ import com.android.launcher3.logger.LauncherAtom.FromState;
 import com.android.launcher3.logger.LauncherAtom.ToState;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.logging.StatsLogManager.StatsLogger;
+import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.WorkspaceItemFactory;
@@ -120,6 +123,7 @@ import com.android.launcher3.selection.BoxSelectionHelper;
 import com.android.launcher3.touch.CustomEventsTouchHandler;
 import com.android.launcher3.touch.CustomTouchDelegate;
 import com.android.launcher3.util.BlurBackgroundHelper;
+import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.util.LauncherBindableItemsContainer;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.Thunk;
@@ -133,8 +137,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -408,8 +414,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mTools = findViewById(R.id.ls_folder_tools);
         mToolsHeight = getResources().getDimensionPixelSize(R.dimen.ls_folder_tools_padding_top)
                 + getResources().getDimensionPixelSize(R.dimen.ls_folder_tones_height)
+                + getResources().getDimensionPixelSize(R.dimen.ls_folder_add_margin)
+                + getResources().getDimensionPixelSize(R.dimen.ls_folder_add_height)
                 + getResources().getDimensionPixelSize(R.dimen.ls_folder_tools_padding_bottom);
         mTones = findViewById(R.id.ls_folder_tones);
+        findViewById(R.id.ls_folder_add).setOnClickListener(v -> showAddApps());
         String[] toneNames = getResources().getStringArray(R.array.ls_folder_tone_names);
         int toneSize = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_size);
         int toneGap = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_gap);
@@ -1476,6 +1485,45 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return color;
     }
 
+    private void showAddApps() {
+        ActivityAllAppsContainerView<?> appsView = mActivityContext.getAppsView();
+        if (appsView == null) {
+            return;
+        }
+        Set<ComponentKey> existing = new HashSet<>();
+        for (WorkspaceItemInfo item : mInfo.getAppContents()) {
+            if (item.getComponentKey() != null) {
+                existing.add(item.getComponentKey());
+            }
+        }
+        List<AppInfo> apps = new ArrayList<>();
+        for (AppInfo app : appsView.getAppsStore().getApps()) {
+            if (app.componentName != null && !existing.contains(app.getComponentKey())) {
+                apps.add(app);
+            }
+        }
+        apps.sort(Comparator.comparing(app -> String.valueOf(app.title),
+                String.CASE_INSENSITIVE_ORDER));
+        CharSequence[] labels = new CharSequence[apps.size()];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = apps.get(i).title;
+        }
+        boolean[] checked = new boolean[labels.length];
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.ls_folder_add_apps)
+                .setMultiChoiceItems(labels, checked, (d, which, isChecked) ->
+                        checked[which] = isChecked)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.ls_folder_add, (d, w) -> {
+                    for (int i = 0; i < checked.length; i++) {
+                        if (checked[i]) {
+                            addFolderContent(apps.get(i).makeWorkspaceItem(getContext()));
+                        }
+                    }
+                })
+                .show();
+    }
+
     private void applyTone() {
         int tone = mInfo.getTone();
         int on = getToneColor(R.array.ls_folder_tone_on, tone);
@@ -1491,6 +1539,12 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         TextView title = findViewById(R.id.ls_folder_tones_title);
         title.setTextColor(on);
         title.setCompoundDrawableTintList(ColorStateList.valueOf(on));
+        int accent = getToneColor(R.array.ls_folder_tone_accent, tone);
+        int onAccent = getToneColor(R.array.ls_folder_tone_on_accent, tone);
+        findViewById(R.id.ls_folder_add).setBackgroundTintList(ColorStateList.valueOf(accent));
+        ((ImageView) findViewById(R.id.ls_folder_add_icon)).setImageTintList(
+                ColorStateList.valueOf(onAccent));
+        ((TextView) findViewById(R.id.ls_folder_add_text)).setTextColor(onAccent);
         for (int i = 0; i < mTones.getChildCount(); i++) {
             ImageView view = (ImageView) mTones.getChildAt(i);
             GradientDrawable fill = new GradientDrawable();
