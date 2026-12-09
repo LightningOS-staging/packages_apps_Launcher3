@@ -54,7 +54,6 @@ import android.util.Log;
 import android.util.Pair;
 import android.util.TypedValue;
 import android.view.FocusFinder;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -62,7 +61,6 @@ import android.view.View;
 import android.view.ViewDebug;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
-import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -176,7 +174,6 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
      */
     private static final float ICON_OVERSCROLL_WIDTH_FACTOR = 0.45f;
 
-    private static final int FOLDER_NAME_ANIMATION_DURATION = 633;
     private static final int FOLDER_COLOR_ANIMATION_DURATION = 200;
 
     private static final int REORDER_DELAY = 250;
@@ -223,6 +220,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     protected LinearLayout mFooter;
     private int mFooterHeight;
+    protected View mHeader;
+    private int mHeaderHeight;
 
     // Cell ranks used for drag and drop
     @Thunk
@@ -337,10 +336,18 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mPageIndicator = findViewById(R.id.folder_page_indicator);
         mFooter = findViewById(R.id.folder_footer);
         mFooterHeight = dp.getFolderProfile().getFooterHeightPx();
+        mHeader = findViewById(R.id.ls_folder_header);
+        mHeaderHeight = getResources().getDimensionPixelSize(R.dimen.ls_folder_header_height);
         mFolderName = findViewById(R.id.folder_name);
-        mFolderName.setTypeface(Typeface.create("google-sans-flex", Typeface.NORMAL));
+        mFolderName.setTypeface(Typeface.create(Typeface.create("google-sans-flex",
+                Typeface.NORMAL), 500, false));
         mFolderName.setTextSize(TypedValue.COMPLEX_UNIT_PX,
-                dp.getFolderProfile().getLabelTextSizePx());
+                getResources().getDimension(R.dimen.ls_folder_title_text_size));
+        findViewById(R.id.ls_folder_rename).setOnClickListener(v -> {
+            mFolderName.requestFocus();
+            mFolderName.selectAll();
+            mFolderName.showKeyboard();
+        });
         mFolderName.setOnBackKeyListener(this);
         mFolderName.setOnEditorActionListener(this);
         mFolderName.setSelectAllOnFocus(true);
@@ -368,25 +375,6 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mLeftArrow.setVisibility(mPageIndicator.getVisibility());
         mRightArrow.setVisibility(mPageIndicator.getVisibility());
 
-        if (mPageIndicator.getVisibility() == View.VISIBLE) {
-            ((MarginLayoutParams) mFolderName.getLayoutParams()).setMarginEnd(
-                    getResources().getDimensionPixelSize(R.dimen.folder_footer_horiz_padding));
-
-            // If the arrows are visible, then their touch box will slightly overlap with the
-            // footer's padding by 8dp. Update it for proper alignment. PaddingEnd was always
-            // equal to paddingRight in both LTR & RTL mode, so isRtl is manually accounted for
-            int endPadding = getResources()
-                    .getDimensionPixelSize(R.dimen.folder_footer_horiz_padding_minus_arrow_overlap);
-            boolean isRtl = Utilities.isRtl(getResources());
-            mFooter.setPadding(
-                    isRtl ? endPadding : mFooter.getPaddingLeft(),
-                    mFooter.getPaddingTop(),
-                    isRtl ? mFooter.getPaddingRight() : endPadding,
-                    mFooter.getPaddingBottom()
-            );
-        } else {
-            ((MarginLayoutParams) mFolderName.getLayoutParams()).setMarginEnd(0);
-        }
     }
 
     /**
@@ -823,12 +811,6 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
         // Footer animation
         if (mContent.getPageCount() > 1 && !mInfo.hasOption(FolderInfo.FLAG_MULTI_PAGE_ANIMATION)) {
-            int footerWidth = mContent.getDesiredWidth()
-                    - mFooter.getPaddingLeft() - mFooter.getPaddingRight();
-
-            float textWidth = mFolderName.getPaint().measureText(mFolderName.getText().toString());
-            float translation = (footerWidth - textWidth) / 2;
-            mFolderName.setTranslationX(mContent.mIsRtl ? -translation : translation);
             mPageIndicator.prepareEntryAnimation();
 
             // Do not update the flag if we are in drag mode. The flag will be updated, when we
@@ -839,10 +821,6 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 @SuppressLint("InlinedApi")
                 @Override
                 public void onAnimationEnd(Animator animation) {
-                    mFolderName.animate().setDuration(FOLDER_NAME_ANIMATION_DURATION)
-                            .translationX(0)
-                            .setInterpolator(AnimationUtils.loadInterpolator(
-                                    getContext(), android.R.interpolator.fast_out_slow_in));
                     mPageIndicator.playEntryAnimation();
 
                     if (updateAnimationFlag) {
@@ -851,8 +829,6 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                     }
                 }
             });
-        } else {
-            mFolderName.setTranslationX(0);
         }
 
         mPageIndicator.stopAllAnimations();
@@ -1344,7 +1320,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     int getMaxContentAreaHeight() {
         DeviceProfile grid = mActivityContext.getDeviceProfile();
         return grid.getDeviceProperties().getAvailableHeightPx()
-                - grid.getWorkspaceProfile().getTotalWorkspacePadding().y - getFooterHeight();
+                - grid.getWorkspaceProfile().getTotalWorkspacePadding().y - getFooterHeight()
+                - mHeaderHeight;
     }
 
     @VisibleForTesting
@@ -1364,12 +1341,17 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     @VisibleForTesting
     int getFolderHeight(int contentAreaHeight) {
-        return getPaddingTop() + getPaddingBottom() + contentAreaHeight + getFooterHeight();
+        return getPaddingTop() + getPaddingBottom() + mHeaderHeight + contentAreaHeight
+                + getFooterHeight();
     }
 
     @VisibleForTesting
     int getFooterHeight() {
         return mFooterHeight;
+    }
+
+    int getHeaderHeight() {
+        return mHeaderHeight;
     }
 
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1382,32 +1364,14 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mContent.setFixedSize(contentWidth, contentHeight);
         mContent.measure(contentAreaWidthSpec, contentAreaHeightSpec);
 
+        mHeader.measure(contentAreaWidthSpec,
+                MeasureSpec.makeMeasureSpec(mHeaderHeight, MeasureSpec.EXACTLY));
         mFooter.measure(contentAreaWidthSpec,
                 MeasureSpec.makeMeasureSpec(mFooterHeight, MeasureSpec.EXACTLY));
 
         int folderWidth = getPaddingLeft() + getPaddingRight() + contentWidth;
         int folderHeight = getFolderHeight(contentHeight);
         setMeasuredDimension(folderWidth, folderHeight);
-    }
-
-    /**
-     * If the Folder Title has less than 100dp of available width, we hide it. The reason we do this
-     * calculation in onSizeChange is because this callback is called 1x when the folder is opened.
-     * <p>
-     * The PageIndicator and the Folder Title share the same horizontal linear layout, but both
-     * are dynamically sized. Therefore, we are setting visibility of the folder title AFTER the
-     * layout is measured.
-     */
-    @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        super.onSizeChanged(w, h, oldw, oldh);
-        int minTitleWidth = getResources().getDimensionPixelSize(R.dimen.folder_title_min_width);
-        if (mFolderName.getMeasuredWidth() < minTitleWidth) {
-            ((MarginLayoutParams) mFolderName.getLayoutParams()).setMarginEnd(0);
-            // The post is necessary for margins to be recalculated. RTL UI is shifted otherwise.
-            mFolderName.post(() -> mFolderName.setVisibility(View.GONE));
-            mFooter.setGravity(Gravity.END);
-        }
     }
 
     /**

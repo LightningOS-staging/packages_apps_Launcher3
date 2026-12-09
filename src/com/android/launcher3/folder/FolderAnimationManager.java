@@ -175,7 +175,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         }
 
         final int paddingOffsetX = (int) (mContent.getPaddingLeft() * initialScale);
-        final int paddingOffsetY = (int) (mContent.getPaddingTop() * initialScale);
+        final int paddingOffsetY = (int) (mContent.getPaddingTop() * initialScale)
+                + mFolder.getHeaderHeight();
 
         int initialX = folderIconPos.left + mFolder.getPaddingLeft()
                 + Math.round(mPreviewBackground.getOffsetX() * scaleRelativeToDragLayer)
@@ -243,6 +244,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             footerAlphaDuration = mDuration;
         }
         play(a, getAnimator(mFolder.mFooter, ALPHA, 0, 1f), footerStartDelay, footerAlphaDuration);
+        play(a, getAnimator(mFolder.mHeader, ALPHA, 0, 1f), footerStartDelay, footerAlphaDuration);
 
         ShapeDelegate shapeDelegate = ThemeManager.INSTANCE.get(mContext).getFolderShape();
         // Create reveal animator for the folder background
