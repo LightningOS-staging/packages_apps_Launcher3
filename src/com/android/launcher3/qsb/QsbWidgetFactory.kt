@@ -16,8 +16,11 @@
 
 package com.android.launcher3.qsb
 
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.android.launcher3.Hotseat
+import com.android.launcher3.R
 import javax.inject.Inject
 
 /** Wrapper class for qsb widget inflation to allow easier override */
@@ -26,5 +29,8 @@ open class QsbWidgetFactory
 constructor(private val widgetViewFactory: OseWidgetView.Factory) {
 
     open fun createView(container: ViewGroup): View =
-        widgetViewFactory.createView(container.context, autoUpdateTag = true)
+        if (container is Hotseat)
+            LayoutInflater.from(container.context)
+                .inflate(R.layout.lightning_dock_search, container, false)
+        else widgetViewFactory.createView(container.context, autoUpdateTag = true)
 }
