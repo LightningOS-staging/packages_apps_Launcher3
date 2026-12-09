@@ -1526,6 +1526,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         int ring = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_ring);
         mBackground.setColor(getToneColor());
         mFolderName.setTextColor(on);
+        mPageIndicator.setPaintColor(on);
+        ((View) mPageIndicator).invalidate();
         mFolderName.setHintTextColor(ColorUtils.setAlphaComponent(on, 0x99));
         ImageView rename = findViewById(R.id.ls_folder_rename);
         rename.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(
