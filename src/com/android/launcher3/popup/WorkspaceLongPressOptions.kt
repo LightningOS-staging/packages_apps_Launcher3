@@ -99,6 +99,12 @@ object WorkspaceLongPressOptions {
         if (addA11yTargets) addOverlayTarget(ctx)
     }
 
+    @JvmStatic
+    fun getDrawerOptions(): List<PopupData> = buildList {
+        addSettingsOption()
+        addWallpaperOption()
+    }
+
     private fun MutableList<PopupData>.addCreateCustomWidgetOption(ctx: Context) {
         val componentName =
             WidgetCreatorAppPackageProvider.INSTANCE.get(ctx)?.componentChanges?.value ?: return
