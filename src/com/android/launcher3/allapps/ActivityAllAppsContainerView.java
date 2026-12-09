@@ -594,6 +594,21 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         // Header keeps track of active recycler view to properly render header protection.
         mHeader.setActiveRV(currentActivePage);
         mWorkManager.onActivePageChanged(currentActivePage);
+        DrawerChipsRow chips = mHeader.findFixedRowByType(DrawerChipsRow.class);
+        if (chips != null && currentActivePage != SEARCH) {
+            chips.onPageChanged(currentActivePage == AdapterHolder.WORK);
+        }
+    }
+
+    void setDrawerChip(int chip) {
+        if (mUsingTabs) {
+            mViewPager.snapToPage(
+                    chip == DrawerChipsRow.WORK ? AdapterHolder.WORK : AdapterHolder.MAIN);
+        }
+        Predicate<ItemInfo> filter = DrawerChipsRow.createFilter(getContext(), chip);
+        mAH.get(AdapterHolder.MAIN).mAppsList.updateItemFilter(
+                filter == null ? mPersonalMatcher : mPersonalMatcher.and(filter));
+        mAH.get(AdapterHolder.MAIN).mRecyclerView.scrollToTop();
     }
 
     protected void rebindAdapters() {
@@ -663,6 +678,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             workRecyclerView = null;
             mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mPersonalMatcher);
             mAH.get(AdapterHolder.WORK).mRecyclerView = null;
+        }
+        DrawerChipsRow chips = mHeader.findFixedRowByType(DrawerChipsRow.class);
+        if (chips != null) {
+            chips.reset();
         }
         setUpCustomRecyclerViewPool(
                 mainRecyclerView,
