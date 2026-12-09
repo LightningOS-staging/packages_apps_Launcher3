@@ -507,6 +507,12 @@ constructor(
             applyTranslationX()
         }
 
+    var stackTranslationX = 0f
+        set(value) {
+            field = value
+            applyTranslationX()
+        }
+
     var animateToIconTranslationX = 0f
         set(value) {
             field = value
@@ -1790,7 +1796,8 @@ constructor(
                 splitSelectTranslationX +
                 gridEndTranslationX +
                 persistentTranslationX +
-                animateToIconTranslationX
+                animateToIconTranslationX +
+                stackTranslationX
     }
 
     private fun applyTranslationY() {
