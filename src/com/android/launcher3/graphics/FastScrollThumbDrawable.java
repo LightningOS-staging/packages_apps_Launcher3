@@ -26,6 +26,10 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
+import androidx.core.graphics.PathParser;
+
+import com.android.launcher3.shapes.ShapesProvider;
+
 public class FastScrollThumbDrawable extends Drawable {
 
     private static final Matrix sMatrix = new Matrix();
@@ -49,22 +53,12 @@ public class FastScrollThumbDrawable extends Drawable {
     @Override
     protected void onBoundsChange(Rect bounds) {
         mPath.reset();
-
-        float r = bounds.height()  * 0.5f;
-        // The path represents a rotate tear-drop shape, with radius of one corner is 1/5th of the
-        // other 3 corners.
-        float diameter = 2 * r;
-        float r2 = r / 5;
-        mPath.addRoundRect(bounds.left, bounds.top, bounds.left + diameter, bounds.top + diameter,
-                new float[] {r, r, r, r, r2, r2, r, r},
-                Path.Direction.CCW);
-
-        sMatrix.setRotate(-45, bounds.left + r, bounds.top + r);
-        if (mIsRtl) {
-            sMatrix.postTranslate(bounds.width(), 0);
-            sMatrix.postScale(-1, 1, bounds.width(), 0);
-        }
-        mPath.transform(sMatrix);
+        float size = Math.min(bounds.width(), bounds.height());
+        Path shape = PathParser.createPathFromPathData(ShapesProvider.SUNNY_PATH);
+        sMatrix.setScale(size / 100f, size / 100f);
+        sMatrix.postTranslate(bounds.exactCenterX() - size / 2f,
+                bounds.exactCenterY() - size / 2f);
+        shape.transform(sMatrix, mPath);
     }
 
     @Override
