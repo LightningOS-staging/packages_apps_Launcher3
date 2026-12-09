@@ -49,6 +49,7 @@ import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.R;
+import com.android.launcher3.Utilities;
 import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
@@ -139,6 +140,15 @@ public class ItemClickHandler {
      */
     private static void onClickFolderIcon(View v) {
         Folder folder = ((FolderIcon) v).getFolder();
+        if (folder.mInfo.hasOption(FolderInfo.FLAG_LOCKED) && !folder.isOpen()) {
+            Utilities.showLockScreen(v.getContext(), v.getContext().getString(
+                    R.string.ls_folder_auth_open, folder.mInfo.title), () -> openFolder(v, folder));
+        } else {
+            openFolder(v, folder);
+        }
+    }
+
+    private static void openFolder(View v, Folder folder) {
         if (!folder.isOpen() && !folder.isDestroyed()) {
             // Open the requested folder
             folder.animateOpen();
