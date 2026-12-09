@@ -142,7 +142,8 @@ public class MemInfoView extends TextView implements Insettable {
     }
 
     private void updatePadding() {
-        setPadding(mInsets.left, 0, mInsets.right, 0);
+        int padding = getResources().getDimensionPixelSize(R.dimen.ls_meminfo_padding);
+        setPadding(padding, 0, padding, 0);
     }
 
     public void setDp(DeviceProfile dp) {
@@ -159,10 +160,10 @@ public class MemInfoView extends TextView implements Insettable {
 
     public void updateVerticalMargin(NavigationMode mode) {
         LayoutParams lp = (LayoutParams) getLayoutParams();
-        int bottomMargin = mDp.getOverviewActionsClaimedSpaceBelow();
-
-        lp.setMargins(lp.leftMargin, lp.topMargin, lp.rightMargin, bottomMargin);
-        lp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
+        int topMargin = mInsets.top
+                + getResources().getDimensionPixelSize(R.dimen.ls_meminfo_margin_top);
+        lp.setMargins(lp.leftMargin, topMargin, lp.rightMargin, 0);
+        lp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.TOP;
     }
 
     private String formatTotalMemory() {
