@@ -77,17 +77,17 @@
     <dimen name="widget_reconfigure_tip_top_margin">16dp</dimen>
 
     <!-- Fast scroll -->
-    <dimen name="fastscroll_track_min_width">6dp</dimen>
-    <dimen name="fastscroll_track_max_width">8dp</dimen>
-    <dimen name="fastscroll_thumb_padding">1dp</dimen>
+    <dimen name="fastscroll_track_min_width">4dp</dimen>
+    <dimen name="fastscroll_track_max_width">4dp</dimen>
+    <dimen name="fastscroll_thumb_padding">2dp</dimen>
     <dimen name="fastscroll_thumb_height">52dp</dimen>
     <dimen name="fastscroll_thumb_touch_inset">-24dp</dimen>
 
-    <dimen name="fastscroll_popup_width">75dp</dimen>
-    <dimen name="fastscroll_popup_height">62dp</dimen>
-    <dimen name="fastscroll_popup_padding">13dp</dimen>
-    <dimen name="fastscroll_popup_text_size">32dp</dimen>
-    <dimen name="fastscroll_popup_margin">19dp</dimen>
+    <dimen name="fastscroll_popup_width">56dp</dimen>
+    <dimen name="fastscroll_popup_height">56dp</dimen>
+    <dimen name="fastscroll_popup_padding">0dp</dimen>
+    <dimen name="fastscroll_popup_text_size">24sp</dimen>
+    <dimen name="fastscroll_popup_margin">18dp</dimen>
 
     <dimen name="fastscroll_list_letter_size">5dp</dimen>
     <dimen name="fastscroll_list_letter_text_size">14sp</dimen>
