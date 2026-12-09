@@ -162,4 +162,7 @@
     <string name="ls_dock_search_hint">Search apps, web, settings</string>
     <string name="ls_dock_search_voice">Voice search</string>
     <string name="ls_dock_search_lens">Search with camera</string>
+    <string name="ls_drawer_more">More options</string>
+    <string name="ls_drawer_menu_settings">Launcher settings</string>
+    <string name="ls_drawer_menu_wallpaper">Wallpaper &amp; style</string>
 </resources>

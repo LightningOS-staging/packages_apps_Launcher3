@@ -11,4 +11,9 @@
     <dimen name="ls_dock_padding_bottom">12dp</dimen>
     <dimen name="ls_page_wave_stroke">3dp</dimen>
     <dimen name="ls_drawer_radius">36dp</dimen>
+    <dimen name="ls_drawer_search_height">56dp</dimen>
+    <dimen name="ls_drawer_search_radius">28dp</dimen>
+    <dimen name="ls_drawer_search_padding_end">66dp</dimen>
+    <dimen name="ls_drawer_more_size">48dp</dimen>
+    <dimen name="ls_drawer_more_space">56dp</dimen>
 </resources>

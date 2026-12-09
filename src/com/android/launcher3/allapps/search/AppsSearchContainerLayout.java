@@ -24,14 +24,19 @@ import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTO
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.text.Selection;
 import android.text.SpannableStringBuilder;
 import android.text.method.TextKeyListener;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.MarginLayoutParams;
+import android.widget.PopupMenu;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.ExtendedEditText;
@@ -65,6 +70,10 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     // The amount of pixels to shift down and overlap with the rest of the content.
     private final int mContentOverlap;
 
+    private final Drawable mMoreIcon;
+    private final int mMoreSpace;
+    private boolean mMorePressed;
+
     public AppsSearchContainerLayout(Context context) {
         this(context, null);
     }
@@ -84,6 +93,57 @@ public class AppsSearchContainerLayout extends ExtendedEditText
 
         mContentOverlap =
                 getResources().getDimensionPixelSize(R.dimen.all_apps_search_bar_content_overlap);
+        mMoreIcon = context.getDrawable(R.drawable.ic_ls_more_vert);
+        mMoreSpace = getResources().getDimensionPixelSize(R.dimen.ls_drawer_more_space);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        int size = mMoreIcon.getIntrinsicWidth();
+        int moreSize = getResources().getDimensionPixelSize(R.dimen.ls_drawer_more_size);
+        int left = getScrollX() + getWidth() - moreSize / 2 - size / 2;
+        int top = getScrollY() + (getHeight() - size) / 2;
+        mMoreIcon.setBounds(left, top, left + size, top + size);
+        mMoreIcon.draw(canvas);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        boolean inMore = event.getX() >= getWidth() - mMoreSpace;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mMorePressed = inMore;
+                break;
+            case MotionEvent.ACTION_UP:
+                if (mMorePressed && inMore) {
+                    mMorePressed = false;
+                    showMoreMenu();
+                    return true;
+                }
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                mMorePressed = false;
+                break;
+        }
+        return mMorePressed || super.onTouchEvent(event);
+    }
+
+    private void showMoreMenu() {
+        PopupMenu menu = new PopupMenu(getContext(), this, Gravity.END);
+        menu.getMenu().add(R.string.ls_drawer_menu_settings);
+        menu.getMenu().add(R.string.ls_drawer_menu_wallpaper);
+        menu.setOnMenuItemClickListener(item -> {
+            Intent intent = item.getTitle().toString().equals(
+                    getContext().getString(R.string.ls_drawer_menu_settings))
+                    ? new Intent(Intent.ACTION_APPLICATION_PREFERENCES)
+                            .setPackage(getContext().getPackageName())
+                    : new Intent(Intent.ACTION_SET_WALLPAPER);
+            mLauncher.startActivitySafely(this, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    null);
+            return true;
+        });
+        menu.show();
     }
 
     @Override
