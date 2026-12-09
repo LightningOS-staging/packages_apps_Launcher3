@@ -9,4 +9,5 @@
     <dimen name="ls_dock_side_margin">12dp</dimen>
     <dimen name="ls_dock_padding_top">14dp</dimen>
     <dimen name="ls_dock_padding_bottom">12dp</dimen>
+    <dimen name="ls_page_wave_stroke">3dp</dimen>
 </resources>

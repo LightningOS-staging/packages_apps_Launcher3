@@ -48,6 +48,7 @@
 
         <com.android.launcher3.pageindicators.PageIndicatorDots
             android:id="@+id/page_indicator_dots"
+            android:tag="wavy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
