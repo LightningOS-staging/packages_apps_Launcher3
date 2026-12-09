@@ -38,4 +38,13 @@
     <dimen name="ls_folder_add_height">48dp</dimen>
     <dimen name="ls_folder_add_margin">12dp</dimen>
     <dimen name="ls_folder_add_radius">24dp</dimen>
+    <dimen name="ls_popup_width">300dp</dimen>
+    <dimen name="ls_popup_radius">32dp</dimen>
+    <dimen name="ls_popup_padding">14dp</dimen>
+    <dimen name="ls_popup_action_size">48dp</dimen>
+    <dimen name="ls_popup_action_radius_round">24dp</dimen>
+    <dimen name="ls_popup_action_radius_soft">16dp</dimen>
+    <dimen name="ls_popup_shortcut_height">54dp</dimen>
+    <dimen name="ls_popup_shortcut_icon">38dp</dimen>
+    <dimen name="ls_popup_shortcut_text_start">56dp</dimen>
 </resources>

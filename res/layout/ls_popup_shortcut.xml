@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<com.android.launcher3.shortcuts.DeepShortcutView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:launcher="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/deep_shortcut_material"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/ls_popup_shortcut_height"
+    android:theme="@style/PopupItem">
+
+    <com.android.launcher3.shortcuts.DeepShortcutTextView
+        android:id="@+id/bubble_text"
+        style="@style/BaseIcon"
+        android:background="@drawable/bg_ls_popup_shortcut"
+        android:drawablePadding="12dp"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:paddingStart="@dimen/ls_popup_shortcut_text_start"
+        android:paddingEnd="@dimen/popup_padding_end"
+        android:singleLine="true"
+        android:textAlignment="viewStart"
+        android:textColor="@color/materialColorOnSurface"
+        android:textSize="15sp"
+        launcher:iconDisplay="shortcut_popup"
+        launcher:iconSizeOverride="@dimen/ls_popup_shortcut_icon"
+        launcher:layoutHorizontal="true" />
+
+    <View
+        android:id="@+id/icon"
+        android:layout_width="@dimen/ls_popup_shortcut_icon"
+        android:layout_height="@dimen/ls_popup_shortcut_icon"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/ic_deepshortcut_placeholder" />
+
+    <ImageView
+        android:id="@+id/deep_shortcut_add_button"
+        android:layout_width="@dimen/deep_shortcut_add_button_size"
+        android:layout_height="@dimen/deep_shortcut_add_button_size"
+        android:layout_gravity="end|center_vertical"
+        android:contentDescription="@string/action_add_to_workspace"
+        android:scaleType="center"
+        android:src="@drawable/ic_ls_push_pin"
+        android:tint="@color/materialColorOnSurfaceVariant"
+        android:visibility="gone" />
+</com.android.launcher3.shortcuts.DeepShortcutView>

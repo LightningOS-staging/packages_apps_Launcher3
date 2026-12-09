@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="2dp"
+    android:theme="@style/PopupItem">
+
+    <ImageView
+        android:id="@+id/ls_popup_action_icon"
+        android:layout_width="@dimen/ls_popup_action_size"
+        android:layout_height="@dimen/ls_popup_action_size"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:tint="@color/materialColorOnPrimaryContainer" />
+
+    <TextView
+        android:id="@+id/ls_popup_action_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:singleLine="true"
+        android:textColor="@color/materialColorOnSurfaceVariant"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+</LinearLayout>
