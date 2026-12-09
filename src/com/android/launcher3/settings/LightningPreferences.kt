@@ -31,6 +31,7 @@ import androidx.core.graphics.PathParser
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.graphics.ThemeManager
@@ -309,6 +310,264 @@ class LsShapePreference(context: Context, attrs: AttributeSet?) : Preference(con
             container.addView(
                 item,
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+        }
+    }
+}
+
+class LsTweaksPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
+
+    private class Tweak(
+        val icon: Int,
+        val title: Int,
+        val onText: Int,
+        val get: () -> Boolean,
+        val set: (Boolean) -> Unit,
+    )
+
+    private val tweaks =
+        listOf(
+            Tweak(
+                R.drawable.ic_ls_format_paint,
+                R.string.ls_tweak_themed,
+                R.string.ls_settings_on,
+                { ThemeManager.INSTANCE.get(context).isMonoThemeEnabled },
+                { ThemeManager.INSTANCE.get(context).isMonoThemeEnabled = it },
+            ),
+            Tweak(
+                R.drawable.ic_ls_dock,
+                R.string.ls_tweak_dock,
+                R.string.ls_settings_pill,
+                { LauncherPrefs.get(context).get(LauncherPrefs.SHOW_HOTSEAT_BG) },
+                {
+                    LauncherPrefs.get(context).put(LauncherPrefs.SHOW_HOTSEAT_BG, it)
+                    LauncherAppState.INSTANCE.executeIfCreated { app -> app.setNeedsRestart() }
+                },
+            ),
+            Tweak(
+                R.drawable.ic_ls_search,
+                R.string.ls_tweak_dock_search,
+                R.string.ls_settings_on,
+                { LauncherPrefs.get(context).get(LauncherPrefs.SHOW_QSB_ON_HOMESCREEN) },
+                { LauncherPrefs.get(context).put(LauncherPrefs.SHOW_QSB_ON_HOMESCREEN, it) },
+            ),
+            Tweak(
+                R.drawable.ic_ls_blur,
+                R.string.ls_tweak_blur,
+                R.string.ls_settings_on,
+                { LauncherPrefs.get(context).get(LauncherPrefs.DRAWER_BLUR) },
+                { LauncherPrefs.get(context).put(LauncherPrefs.DRAWER_BLUR, it) },
+            ),
+        )
+
+    init {
+        layoutResource = R.layout.ls_settings_tweaks
+        isSelectable = false
+    }
+
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        val grid = holder.itemView as GridLayout
+        grid.removeAllViews()
+        for (tweak in tweaks) {
+            val on = tweak.get()
+            val fg =
+                context.getColor(
+                    if (on) R.color.materialColorOnTertiaryContainer else R.color.materialColorOnSurface
+                )
+            val card =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val padH = context.dp(16f).toInt()
+                    val padV = context.dp(14f).toInt()
+                    setPadding(padH, padV, padH, padV)
+                    background =
+                        roundRect(
+                            context.getColor(
+                                if (on) R.color.materialColorTertiaryContainer
+                                else R.color.materialColorSurfaceContainerHigh
+                            ),
+                            context.dp(if (on) 32f else 20f),
+                        )
+                    addView(
+                        ImageView(context).apply {
+                            setImageResource(tweak.icon)
+                            setColorFilter(fg)
+                        },
+                        LinearLayout.LayoutParams(context.dp(26f).toInt(), context.dp(26f).toInt()),
+                    )
+                    addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+                    addView(
+                        TextView(context).apply {
+                            setText(tweak.title)
+                            textSize = 16f
+                            typeface = Typeface.create(Typeface.DEFAULT, 720, false)
+                            setTextColor(fg)
+                        }
+                    )
+                    addView(
+                        TextView(context).apply {
+                            setText(if (on) tweak.onText else R.string.ls_settings_off)
+                            textSize = 13f
+                            alpha = 0.8f
+                            setTextColor(fg)
+                        }
+                    )
+                    isSelected = on
+                    setOnClickListener {
+                        tweak.set(!on)
+                        notifyChanged()
+                    }
+                }
+            val margin = context.dp(4f).toInt()
+            grid.addView(
+                card,
+                GridLayout.LayoutParams(
+                        GridLayout.spec(GridLayout.UNDEFINED),
+                        GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    )
+                    .apply {
+                        width = 0
+                        height = context.dp(112f).toInt()
+                        setMargins(margin, margin, margin, margin)
+                    },
+            )
+        }
+    }
+}
+
+class LsRecentsStageView(context: Context, private val stack: Boolean) : View(context) {
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun onDraw(canvas: Canvas) {
+        val night = (context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val r = context.dp(10f)
+        val card = context.getColor(R.color.materialColorSurfaceBright)
+        val accent = context.getColor(R.color.materialColorTertiary)
+        paint.color = if (night) 0xFF14161B.toInt() else 0xFF3B4250.toInt()
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), context.dp(16f), context.dp(16f), paint)
+        canvas.save()
+        canvas.clipRect(0, 0, width, height)
+        val cx = width / 2f
+        if (stack) {
+            val w = context.dp(56f)
+            val h = context.dp(92f)
+            val top = (height - h) / 2
+            for (i in 0..2) {
+                val left = cx - context.dp(56f) + i * context.dp(28f)
+                paint.color = if (i == 2) accent else card
+                paint.setShadowLayer(context.dp(6f), -context.dp(4f), 0f, 0x55000000)
+                canvas.drawRoundRect(left, top, left + w, top + h, r, r, paint)
+            }
+            paint.clearShadowLayer()
+        } else {
+            val bigW = context.dp(62f)
+            val bigH = context.dp(102f)
+            val w = context.dp(50f)
+            val h = context.dp(90f)
+            paint.color = card
+            canvas.drawRoundRect(cx - bigW / 2 - context.dp(14f) - w, (height - h) / 2, cx - bigW / 2 - context.dp(14f), (height + h) / 2, r, r, paint)
+            canvas.drawRoundRect(cx + bigW / 2 + context.dp(14f), (height - h) / 2, cx + bigW / 2 + context.dp(14f) + w, (height + h) / 2, r, r, paint)
+            paint.color = accent
+            canvas.drawRoundRect(cx - bigW / 2, (height - bigH) / 2, cx + bigW / 2, (height + bigH) / 2, r, r, paint)
+        }
+        canvas.restore()
+    }
+}
+
+class LsRecentsStylePreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
+
+    init {
+        layoutResource = R.layout.ls_settings_recents
+        isSelectable = false
+    }
+
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        val container = holder.itemView as LinearLayout
+        container.removeAllViews()
+        val stackOn = LauncherPrefs.get(context).get(LauncherPrefs.RECENTS_CARD_STACK)
+        val accent = context.getColor(R.color.materialColorTertiary)
+        for (stack in listOf(false, true)) {
+            val selected = stack == stackOn
+            val option =
+                FrameLayout(context).apply {
+                    background =
+                        roundRect(
+                            context.getColor(
+                                if (selected) R.color.materialColorTertiaryContainer
+                                else R.color.materialColorSurfaceContainerHigh
+                            ),
+                            context.dp(24f),
+                        ).apply { if (selected) setStroke(context.dp(2f).toInt(), accent) }
+                    val pad = context.dp(12f).toInt()
+                    setPadding(pad, pad, pad, pad)
+                    isSelected = selected
+                    val column =
+                        LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(
+                                LsRecentsStageView(context, stack),
+                                LinearLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    context.dp(118f).toInt(),
+                                ),
+                            )
+                            addView(
+                                TextView(context).apply {
+                                    setText(if (stack) R.string.ls_recents_stack else R.string.ls_recents_regular)
+                                    textSize = 15f
+                                    typeface = Typeface.create(Typeface.DEFAULT, 720, false)
+                                    setTextColor(context.getColor(R.color.materialColorOnSurface))
+                                },
+                                LinearLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                    )
+                                    .apply { topMargin = context.dp(10f).toInt() },
+                            )
+                            addView(
+                                TextView(context).apply {
+                                    setText(
+                                        if (stack) R.string.ls_recents_stack_summary
+                                        else R.string.ls_recents_regular_summary
+                                    )
+                                    textSize = 12f
+                                    setTextColor(context.getColor(R.color.materialColorOnSurfaceVariant))
+                                }
+                            )
+                        }
+                    addView(column)
+                    if (selected) {
+                        addView(
+                            ImageView(context).apply {
+                                setImageResource(R.drawable.ic_ls_check)
+                                setColorFilter(context.getColor(R.color.materialColorOnTertiary))
+                                background = shapeDrawable(shapePath(ShapesProvider.CIRCLE_KEY), accent)
+                                val p = context.dp(4f).toInt()
+                                setPadding(p, p, p, p)
+                            },
+                            FrameLayout.LayoutParams(
+                                context.dp(26f).toInt(),
+                                context.dp(26f).toInt(),
+                                Gravity.TOP or Gravity.END,
+                            ),
+                        )
+                    }
+                    setOnClickListener {
+                        LauncherPrefs.get(context).put(LauncherPrefs.RECENTS_CARD_STACK, stack)
+                        notifyChanged()
+                    }
+                }
+            val margin = context.dp(5f).toInt()
+            container.addView(
+                option,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    setMargins(margin, margin, margin, margin)
+                },
             )
         }
     }
