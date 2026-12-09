@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="@dimen/ls_dock_search_inset"
+    android:insetBottom="@dimen/ls_dock_search_inset">
+    <shape android:shape="rectangle">
+        <corners android:radius="26dp" />
+        <solid android:color="@color/ls_dock_search" />
+    </shape>
+</inset>

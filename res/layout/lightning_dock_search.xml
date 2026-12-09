@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<com.android.launcher3.qsb.LightningDockSearch
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/search_container_hotseat"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:background="@drawable/bg_ls_dock_search"
+    android:clickable="true"
+    android:focusable="true"
+    android:contentDescription="@string/ls_dock_search_hint"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp">
+
+    <ImageView
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_ls_dock_search_bolt"
+        android:importantForAccessibility="no"
+        android:padding="7dp"
+        android:src="@drawable/ic_ls_bolt"
+        android:tint="@color/materialColorOnPrimary" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/ls_dock_search_hint"
+        android:textColor="@color/materialColorOnSurfaceVariant"
+        android:textSize="16sp" />
+
+    <ImageButton
+        android:id="@+id/ls_dock_search_mic"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/ls_dock_search_voice"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_ls_mic"
+        android:tint="@color/materialColorPrimary" />
+
+    <ImageButton
+        android:id="@+id/ls_dock_search_lens"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/ls_dock_search_lens"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_ls_lens"
+        android:tint="@color/materialColorPrimary" />
+
+</com.android.launcher3.qsb.LightningDockSearch>
