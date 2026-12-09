@@ -38,12 +38,15 @@ import android.animation.AnimatorSet;
 import android.annotation.SuppressLint;
 import android.appwidget.AppWidgetHostView;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Trace;
 import android.text.InputType;
 import android.text.Selection;
@@ -62,6 +65,7 @@ import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -70,6 +74,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.Alarm;
@@ -237,6 +242,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     private int mFooterHeight;
     protected View mHeader;
     private int mHeaderHeight;
+    private View mTools;
+    private int mToolsHeight;
+    private LinearLayout mTones;
 
     // Cell ranks used for drag and drop
     @Thunk
@@ -397,6 +405,28 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mFooterHeight = dp.getFolderProfile().getFooterHeightPx();
         mHeader = findViewById(R.id.ls_folder_header);
         mHeaderHeight = getResources().getDimensionPixelSize(R.dimen.ls_folder_header_height);
+        mTools = findViewById(R.id.ls_folder_tools);
+        mToolsHeight = getResources().getDimensionPixelSize(R.dimen.ls_folder_tools_padding_top)
+                + getResources().getDimensionPixelSize(R.dimen.ls_folder_tones_height)
+                + getResources().getDimensionPixelSize(R.dimen.ls_folder_tools_padding_bottom);
+        mTones = findViewById(R.id.ls_folder_tones);
+        String[] toneNames = getResources().getStringArray(R.array.ls_folder_tone_names);
+        int toneSize = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_size);
+        int toneGap = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_gap);
+        for (int i = 0; i < toneNames.length; i++) {
+            ImageView tone = new ImageView(getContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(toneSize, toneSize);
+            lp.setMarginStart(i == 0 ? 0 : toneGap);
+            tone.setLayoutParams(lp);
+            tone.setScaleType(ImageView.ScaleType.CENTER);
+            tone.setContentDescription(toneNames[i]);
+            final int index = i;
+            tone.setOnClickListener(v -> {
+                mInfo.setTone(index, mActivityContext.getModelWriter());
+                applyTone();
+            });
+            mTones.addView(tone);
+        }
         mFolderName = findViewById(R.id.folder_name);
         mFolderName.setTypeface(Typeface.create(Typeface.create("google-sans-flex",
                 Typeface.NORMAL), 500, false));
@@ -641,6 +671,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
+        applyTone();
         mFromTitle = info.title;
         mFromLabelState = info.getFromLabelState();
         updateItemLocationsInDatabaseBatch(true);
@@ -1396,17 +1427,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         DeviceProfile grid = mActivityContext.getDeviceProfile();
         return grid.getDeviceProperties().getAvailableHeightPx()
                 - grid.getWorkspaceProfile().getTotalWorkspacePadding().y - getFooterHeight()
-                - mHeaderHeight;
+                - mHeaderHeight - mToolsHeight;
     }
 
     @VisibleForTesting
     int getContentAreaWidth() {
-        return Math.max(mContent.getDesiredWidth(), MIN_CONTENT_DIMEN);
+        mTools.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
+        int maxWidth = mActivityContext.getDeviceProfile().getDeviceProperties()
+                .getAvailableWidthPx() - getPaddingLeft() - getPaddingRight();
+        int width = Math.max(mContent.getDesiredWidth(),
+                Math.min(mTools.getMeasuredWidth(), maxWidth));
+        return Math.max(width, MIN_CONTENT_DIMEN);
     }
 
     @VisibleForTesting
     int getFolderWidth() {
-        return getPaddingLeft() + getPaddingRight() + mContent.getDesiredWidth();
+        return getPaddingLeft() + getPaddingRight() + getContentAreaWidth();
     }
 
     @VisibleForTesting
@@ -1417,7 +1453,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     @VisibleForTesting
     int getFolderHeight(int contentAreaHeight) {
         return getPaddingTop() + getPaddingBottom() + mHeaderHeight + contentAreaHeight
-                + getFooterHeight();
+                + getFooterHeight() + mToolsHeight;
     }
 
     @VisibleForTesting
@@ -1427,6 +1463,61 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     int getHeaderHeight() {
         return mHeaderHeight;
+    }
+
+    int getToneColor() {
+        return getToneColor(R.array.ls_folder_tone_bg, mInfo == null ? 0 : mInfo.getTone());
+    }
+
+    private int getToneColor(int arrayRes, int tone) {
+        TypedArray colors = getResources().obtainTypedArray(arrayRes);
+        int color = colors.getColor(Math.min(tone, colors.length() - 1), 0);
+        colors.recycle();
+        return color;
+    }
+
+    private void applyTone() {
+        int tone = mInfo.getTone();
+        int on = getToneColor(R.array.ls_folder_tone_on, tone);
+        int ringGap = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_ring_gap);
+        int ring = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_ring);
+        mBackground.setColor(getToneColor());
+        mFolderName.setTextColor(on);
+        mFolderName.setHintTextColor(ColorUtils.setAlphaComponent(on, 0x99));
+        ImageView rename = findViewById(R.id.ls_folder_rename);
+        rename.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(
+                R.color.ls_folder_chip)));
+        rename.setImageTintList(ColorStateList.valueOf(on));
+        TextView title = findViewById(R.id.ls_folder_tones_title);
+        title.setTextColor(on);
+        title.setCompoundDrawableTintList(ColorStateList.valueOf(on));
+        for (int i = 0; i < mTones.getChildCount(); i++) {
+            ImageView view = (ImageView) mTones.getChildAt(i);
+            GradientDrawable fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.OVAL);
+            fill.setColor(getToneColor(R.array.ls_folder_tone_accent, i));
+            boolean selected = i == tone;
+            if (selected) {
+                GradientDrawable outer = new GradientDrawable();
+                outer.setShape(GradientDrawable.OVAL);
+                outer.setColor(on);
+                GradientDrawable gap = new GradientDrawable();
+                gap.setShape(GradientDrawable.OVAL);
+                gap.setColor(getToneColor());
+                LayerDrawable layers = new LayerDrawable(new Drawable[]{outer, gap, fill});
+                layers.setLayerInset(1, ring, ring, ring, ring);
+                layers.setLayerInset(2, ring + ringGap, ring + ringGap, ring + ringGap,
+                        ring + ringGap);
+                view.setBackground(layers);
+                view.setImageResource(R.drawable.ic_ls_check);
+                view.setImageTintList(ColorStateList.valueOf(
+                        getToneColor(R.array.ls_folder_tone_on_accent, i)));
+            } else {
+                view.setBackground(fill);
+                view.setImageDrawable(null);
+            }
+            view.setSelected(selected);
+        }
     }
 
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1443,6 +1534,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 MeasureSpec.makeMeasureSpec(mHeaderHeight, MeasureSpec.EXACTLY));
         mFooter.measure(contentAreaWidthSpec,
                 MeasureSpec.makeMeasureSpec(mFooterHeight, MeasureSpec.EXACTLY));
+        mTools.measure(contentAreaWidthSpec,
+                MeasureSpec.makeMeasureSpec(mToolsHeight, MeasureSpec.EXACTLY));
 
         int folderWidth = getPaddingLeft() + getPaddingRight() + contentWidth;
         int folderHeight = getFolderHeight(contentHeight);

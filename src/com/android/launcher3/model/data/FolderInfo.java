@@ -58,6 +58,9 @@ public class FolderInfo extends CollectionInfo {
 
     public static final int FLAG_MANUAL_FOLDER_NAME = 0x00000008;
 
+    private static final int TONE_SHIFT = 4;
+    private static final int TONE_MASK = 0x7 << TONE_SHIFT;
+
     /**
      * Different states of folder label.
      */
@@ -153,6 +156,18 @@ public class FolderInfo extends CollectionInfo {
         } else {
             options &= ~option;
         }
+        if (writer != null && oldOptions != options) {
+            writer.updateItemInDatabase(this);
+        }
+    }
+
+    public int getTone() {
+        return (options & TONE_MASK) >> TONE_SHIFT;
+    }
+
+    public void setTone(int tone, IModelWriter writer) {
+        int oldOptions = options;
+        options = (options & ~TONE_MASK) | ((tone << TONE_SHIFT) & TONE_MASK);
         if (writer != null && oldOptions != options) {
             writer.updateItemInDatabase(this);
         }
