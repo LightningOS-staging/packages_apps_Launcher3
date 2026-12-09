@@ -15,3 +15,7 @@ open class GlanceWidgetProvider : AppWidgetProvider() {
         GlanceUpdater.refresh(context)
     }
 }
+
+class GlanceWeatherProvider : GlanceWidgetProvider()
+
+class GlanceCalendarProvider : GlanceWidgetProvider()
