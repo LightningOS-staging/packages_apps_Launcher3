@@ -198,6 +198,8 @@ data class AllAppsProfile(
 
             return when {
                 isVerticalBarLayout -> autoResizeAllAppsCells(allAppsProfile)
+                displayOptionSpec.allAppsSpecsId == R.xml.spec_fallback_all_apps ->
+                    autoResizeAllAppsCells(allAppsProfile)
                 else -> allAppsProfile
             }
         }
