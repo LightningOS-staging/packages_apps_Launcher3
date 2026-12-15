@@ -23,6 +23,7 @@ import com.android.launcher3.DeviceProfile.Companion.DEFAULT_SCALE
 import com.android.launcher3.DeviceProfile.ViewScaleProvider
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherPrefs
+import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.deviceprofile.AllAppsProfile.Factory.createAllAppsWithResponsive
 import com.android.launcher3.deviceprofile.BottomSheetProfile.Factory.createBottomSheetProfile
@@ -34,6 +35,7 @@ import com.android.launcher3.deviceprofile.OverviewProfile.Factory.createOvervie
 import com.android.launcher3.deviceprofile.SysuiProfile.Factory.createSysuiProfile
 import com.android.launcher3.deviceprofile.TaskbarProfile.Factory.createTaskbarProfile
 import com.android.launcher3.deviceprofile.WorkspaceProfile.Factory.createWorkspaceProfile
+import com.android.launcher3.deviceprofile.parser.DeviceTypedMap.INDEX_DEFAULT
 import com.android.launcher3.deviceprofile.parser.DisplayOptionSpec
 import com.android.launcher3.display.LauncherDisplayInfo
 import com.android.launcher3.model.data.ItemInfo
@@ -47,6 +49,7 @@ import com.android.launcher3.responsive.ResponsiveSpec.Companion.ResponsiveSpecT
 import com.android.launcher3.responsive.ResponsiveSpec.DimensionType.HEIGHT
 import com.android.launcher3.responsive.ResponsiveSpec.DimensionType.WIDTH
 import com.android.launcher3.responsive.ResponsiveSpecsProvider.Companion.create
+import com.android.launcher3.testing.shared.ResourceUtils
 import com.android.launcher3.util.IconSizeSteps
 import com.android.launcher3.util.ResourceHelper
 import com.android.launcher3.util.WindowBounds
@@ -217,12 +220,18 @@ class DeviceProfileBuilder(
             )
         val iconScale = LauncherPrefs.ICON_SIZE.get(context) / 100f
         val fontScale = LauncherPrefs.FONT_SIZE.get(context) / 100f
+        val gridIconSizePx =
+            if (displayOptionSpec.workspaceCellSpecsId == R.xml.spec_fallback_workspace_cell) {
+                ResourceUtils.pxFromDp(inv.iconSize[INDEX_DEFAULT], metrics)
+            } else {
+                Int.MAX_VALUE
+            }
         responsiveWorkspaceCellSpec =
             workspaceCellSpecs
                 .getCalculatedSpec(responsiveAspectRatio, deviceProperties.heightPx)
                 .let {
                     it.copy(
-                        iconSize = (it.iconSize * iconScale).toInt(),
+                        iconSize = (minOf(it.iconSize, gridIconSizePx) * iconScale).toInt(),
                         iconTextSize = (it.iconTextSize * fontScale).toInt(),
                     )
                 }
