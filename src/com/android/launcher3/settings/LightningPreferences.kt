@@ -16,7 +16,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.PathShape
-import android.text.format.DateFormat
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -110,69 +109,46 @@ class LsGridPreviewView(context: Context, attrs: AttributeSet?) : View(context, 
     fun setGrid(columns: Int, rows: Int) {
         this.columns = columns
         this.rows = rows
+        requestLayout()
         invalidate()
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val stroke = context.dp(3f)
-        val radius = context.dp(24f)
-        paint.style = Paint.Style.FILL
-        paint.color = context.getColor(R.color.materialColorSurfaceContainerHighest)
-        canvas.drawRoundRect(0f, 0f, w, h, radius, radius, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = stroke
-        paint.color = context.getColor(R.color.materialColorOnSurface)
-        canvas.drawRoundRect(
-            stroke / 2,
-            stroke / 2,
-            w - stroke / 2,
-            h - stroke / 2,
-            radius - stroke / 2,
-            radius - stroke / 2,
-            paint,
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val height = context.dp(20f) * 2 + rows * context.dp(ICON_DP) + (rows - 1) * context.dp(GAP_DP)
+        setMeasuredDimension(
+            getDefaultSize(suggestedMinimumWidth, widthMeasureSpec),
+            resolveSize(height.toInt(), heightMeasureSpec),
         )
+    }
 
-        val inset = context.dp(9f)
-        paint.style = Paint.Style.FILL
-        paint.textSize = context.dp(12f)
-        paint.typeface = Typeface.create(Typeface.DEFAULT, 650, false)
-        canvas.drawText(
-            DateFormat.format(context.getString(R.string.ls_glance_date_format), System.currentTimeMillis())
-                .toString(),
-            inset,
-            context.dp(28f),
-            paint,
-        )
+    override fun onDraw(canvas: Canvas) {
+        val radius = context.dp(28f)
+        paint.color = context.getColor(R.color.materialColorSurfaceContainerHighest)
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint)
 
         val path: Path = PathParser.createPathFromPathData(shapePath(currentShapeKey(context)))
         val tones = toneColors(context, R.array.ls_folder_tone_accent)
-        val cell = (w - inset * 2) / columns
-        val size = minOf(cell * 0.78f, context.dp(22f))
-        val gap = context.dp(8f)
-        for (i in 0 until columns * (rows - 1)) {
-            val cx = inset + cell * (i % columns + 0.5f)
-            val top = context.dp(42f) + (i / columns) * (size + gap)
-            canvas.save()
-            canvas.translate(cx - size / 2, top)
-            canvas.scale(size / 100f, size / 100f)
-            paint.color = tones[i % tones.size]
-            canvas.drawPath(path, paint)
-            canvas.restore()
+        val inset = context.dp(20f)
+        val cell = (width - inset * 2) / columns
+        val size = minOf(cell * 0.8f, context.dp(ICON_DP))
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                canvas.save()
+                canvas.translate(
+                    inset + cell * (column + 0.5f) - size / 2,
+                    inset + row * context.dp(ICON_DP + GAP_DP),
+                )
+                canvas.scale(size / 100f, size / 100f)
+                paint.color = tones[(row + column) % tones.size]
+                canvas.drawPath(path, paint)
+                canvas.restore()
+            }
         }
+    }
 
-        val dock = context.dp(30f)
-        paint.color = context.getColor(R.color.ls_dock)
-        canvas.drawRoundRect(
-            context.dp(6f),
-            h - context.dp(8f) - dock,
-            w - context.dp(6f),
-            h - context.dp(8f),
-            dock / 2,
-            dock / 2,
-            paint,
-        )
+    private companion object {
+        const val ICON_DP = 34f
+        const val GAP_DP = 14f
     }
 }
 
@@ -232,7 +208,7 @@ class LsGridPreference(context: Context, attrs: AttributeSet?) : Preference(cont
                     )
                     .apply {
                         width = 0
-                        height = context.dp(40f).toInt()
+                        height = context.dp(48f).toInt()
                         setMargins(margin, margin, margin, margin)
                     },
             )
