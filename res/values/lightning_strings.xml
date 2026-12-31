@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2022 crDroid Android Project
+     Copyright (C) 2026 LightningOS
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -150,6 +151,15 @@
     <!-- App drawer scrollbar -->
     <string name="drawer_scrollbar_title">Scrollbar</string>
     <string name="drawer_scrollbar_summary">Scrollbar on side of the app drawer</string>
+    <string name="drawer_top_row_title">Top row</string>
+    <string-array name="drawer_top_row_entries">
+        <item>Suggested apps</item>
+        <item>Pinned apps</item>
+    </string-array>
+    <string-array name="drawer_top_row_values" translatable="false">
+        <item>suggestions</item>
+        <item>pinned</item>
+    </string-array>
 
     <!-- Dark Status Bar -->
     <string name="perf_dark_status_bar_title">Dark status bar</string>
@@ -171,7 +181,6 @@
     <string name="ls_settings_grid_size"><xliff:g id="columns" example="4">%1$d</xliff:g> × <xliff:g id="rows" example="5">%2$d</xliff:g></string>
     <string name="ls_settings_icon_shape">Icon shape</string>
     <string name="ls_settings_quick_tweaks">Quick tweaks</string>
-    <string name="ls_settings_recents_style">Recents style</string>
     <string name="ls_settings_more">More</string>
     <string name="ls_settings_on">On</string>
     <string name="ls_settings_off">Off</string>
@@ -180,14 +189,10 @@
     <string name="ls_tweak_dock">Dock background</string>
     <string name="ls_tweak_dock_search">Search in dock</string>
     <string name="ls_tweak_blur">Drawer blur</string>
-    <string name="ls_recents_regular">Regular</string>
-    <string name="ls_recents_regular_summary">Swipe sideways through apps</string>
-    <string name="ls_recents_stack">Card stack</string>
-    <string name="ls_recents_stack_summary">Cards overlap as you swipe</string>
     <string name="ls_row_home_summary">Grid, labels, wallpaper scroll</string>
     <string name="ls_row_drawer_summary">Pinned row, search, scrollbar</string>
     <string name="ls_row_icons_summary">Icon pack, size, badges</string>
-    <string name="ls_row_recents_summary">Clear all, memory, actions</string>
+    <string name="ls_row_recents_summary">Style, animations, actions</string>
     <string name="ls_row_lock">Launcher lock</string>
     <string name="ls_row_lock_summary">Locked apps and folders</string>
     <string name="ls_row_lock_chip">Fingerprint</string>
@@ -239,4 +244,70 @@
     <string name="ls_popup_lock">Lock</string>
     <string name="ls_popup_unlock">Unlock</string>
     <string name="ls_lock_auth_title">Unlock to change launcher lock</string>
+    <string name="recents_style_category_title">Style</string>
+    <string name="recents_style_title">Recents style</string>
+    <string name="recents_open_anim_title">Opening animation</string>
+    <string name="recents_close_anim_title">Closing animation</string>
+    <string-array name="recents_style_entries">
+        <item>Carousel</item>
+        <item>Card stack</item>
+        <item>Grid</item>
+        <item>Vertical list</item>
+        <item>Cover flow</item>
+        <item>Cube</item>
+        <item>Wheel</item>
+        <item>Fan</item>
+        <item>Cylinder</item>
+        <item>Tunnel</item>
+        <item>Staggered</item>
+        <item>Flip book</item>
+        <item>Slant</item>
+        <item>Wave</item>
+    </string-array>
+    <string-array name="recents_style_values" translatable="false">
+        <item>carousel</item>
+        <item>card_stack</item>
+        <item>grid</item>
+        <item>vertical_list</item>
+        <item>cover_flow</item>
+        <item>cube</item>
+        <item>wheel</item>
+        <item>fan</item>
+        <item>cylinder</item>
+        <item>tunnel</item>
+        <item>staggered</item>
+        <item>flip_book</item>
+        <item>slant</item>
+        <item>wave</item>
+    </string-array>
+    <string-array name="recents_open_anim_entries">
+        <item>Default</item>
+        <item>Rise</item>
+        <item>Spread</item>
+        <item>Zoom in</item>
+        <item>Swing</item>
+        <item>Drop</item>
+    </string-array>
+    <string-array name="recents_open_anim_values" translatable="false">
+        <item>default</item>
+        <item>rise</item>
+        <item>spread</item>
+        <item>zoom_in</item>
+        <item>swing</item>
+        <item>drop</item>
+    </string-array>
+    <string-array name="recents_close_anim_entries">
+        <item>Fly up</item>
+        <item>Shrink</item>
+        <item>Fold</item>
+        <item>Fall</item>
+        <item>Fade out</item>
+    </string-array>
+    <string-array name="recents_close_anim_values" translatable="false">
+        <item>fly_up</item>
+        <item>shrink</item>
+        <item>fold</item>
+        <item>fall</item>
+        <item>fade_out</item>
+    </string-array>
 </resources>
