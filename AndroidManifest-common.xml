@@ -250,6 +250,12 @@
             android:authorities="${applicationId}.grid_control"
             android:exported="true" />
 
+        <provider
+            android:name="com.android.launcher3.customization.IconPackProvider"
+            android:authorities="${applicationId}.icon_pack"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:exported="true" />
+
         <!--
         The settings activity. To extend point settings_fragment_name to appropriate fragment class
         -->
