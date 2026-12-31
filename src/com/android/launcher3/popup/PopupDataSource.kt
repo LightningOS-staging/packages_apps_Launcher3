@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.android.launcher3.popup
 
 import android.appwidget.AppWidgetHostView
@@ -30,6 +35,11 @@ import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APP_GROUP
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_CUSTOM_APPWIDGET
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER
 import com.android.launcher3.R
+import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
+import com.android.launcher3.Utilities
+import com.android.launcher3.folder.FolderIcon
+import com.android.launcher3.folder.LargeFolderPanel
+import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.homescreenfiles.HomeScreenFilesProvider
 import com.android.launcher3.homescreenfiles.HomeScreenFilesRenameDialogFactory
@@ -61,7 +71,42 @@ object PopupDataSource : PopupDataMapper {
             }
         }
 
+    private fun folderSizeData(large: Boolean) =
+        PopupData(
+            iconResId = R.drawable.ic_apps,
+            labelResId = if (large) R.string.ls_folder_small else R.string.ls_folder_large,
+            category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
+            type = "folder_size",
+        ) { activityContext: ActivityContext, _: ItemInfo, view: View ->
+            AbstractFloatingView.closeAllOpenViews(activityContext)
+            if (view is FolderIcon && Utilities.isWorkspaceEditAllowed(view.context)) {
+                LargeFolderPanel.toggleSize(view)
+            }
+        }
+
+    private val folderColorData =
+        PopupData(
+            iconResId = R.drawable.ic_palette,
+            labelResId = R.string.ls_folder_color,
+            category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
+            type = "folder_color",
+        ) { activityContext: ActivityContext, _: ItemInfo, view: View ->
+            AbstractFloatingView.closeAllOpenViews(activityContext)
+            if (view is FolderIcon) LargeFolderPanel.nextColor(view)
+        }
+
     override fun getPopupDataByItemInfo(itemInfo: ItemInfo): List<PopupData>? {
+        if (
+            itemInfo is FolderInfo &&
+                itemInfo.container == CONTAINER_DESKTOP
+        ) {
+            val large = LargeFolderPanel.isLarge(itemInfo)
+            return buildList {
+                add(folderSizeData(large))
+                if (large) add(folderColorData)
+                add(removeDataSource)
+            }
+        }
         return when (itemInfo.itemType) {
             ITEM_TYPE_FOLDER,
             ITEM_TYPE_APP_GROUP,

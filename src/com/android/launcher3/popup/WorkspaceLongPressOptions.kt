@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +37,7 @@ import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
 import com.android.launcher3.homescreenfiles.HomeScreenFilesProvider
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUpdate
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtils
+import com.android.launcher3.lightning.FolderPicker
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent.IGNORE
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_ADD_NEW_APPS_TO_HOME_SCREEN_TOGGLE_DISABLED
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_ADD_NEW_APPS_TO_HOME_SCREEN_TOGGLE_ENABLED
@@ -85,6 +87,7 @@ object WorkspaceLongPressOptions {
             addWallpaperOption()
             addNotificationDotToggle(ctx)
             addAddNewAppsToggle(ctx)
+            addFolderFromAppsOption(ctx)
             addAlwaysShowTaskbarToggle(ctx)
         } else {
             addWallpaperOption()
@@ -92,6 +95,7 @@ object WorkspaceLongPressOptions {
             addEditHomeScreenOption()
             addAllAppsOption()
             addFolderCreationOption()
+            addFolderFromAppsOption(ctx)
             addHomeOrganizerOption()
             addSettingsOption()
             addHomeScreenFilesOptions(ctx)
@@ -196,6 +200,23 @@ object WorkspaceLongPressOptions {
                 }
             }
         )
+    }
+
+    private fun MutableList<PopupData>.addFolderFromAppsOption(ctx: Context) {
+        if (!Flags.condoPlanner() && Utilities.isWorkspaceEditAllowed(ctx)) {
+            add(
+                PopupData(
+                    R.drawable.ic_create_new_folder,
+                    R.string.ls_folder_from_apps,
+                    SYSTEM_SHORTCUT,
+                    IGNORE,
+                ) { ac, _, _ ->
+                    ActivityContext.lookupContextNoThrow<Launcher>(ac.asContext())?.let {
+                        FolderPicker.show(it)
+                    }
+                }
+            )
+        }
     }
 
     private fun MutableList<PopupData>.addFolderCreationOption() {

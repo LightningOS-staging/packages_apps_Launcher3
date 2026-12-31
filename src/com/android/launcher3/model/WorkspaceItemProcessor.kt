@@ -13,6 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.android.launcher3.model
 
 import android.annotation.SuppressLint
@@ -492,8 +497,19 @@ class WorkspaceItemProcessor(
         c.applyCommonProperties(collection)
         // Do not trim the folder label, as is was set by the user.
         collection.title = c.title
-        collection.spanX = 1
-        collection.spanY = 1
+        val span =
+            if (
+                collection is FolderInfo &&
+                    c.container == Favorites.CONTAINER_DESKTOP &&
+                    c.spanX == 2 &&
+                    c.spanY == 2
+            ) {
+                2
+            } else {
+                1
+            }
+        collection.spanX = span
+        collection.spanY = span
         if (collection is FolderInfo) {
             collection.options = c.options
         } else {

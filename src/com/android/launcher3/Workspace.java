@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.android.launcher3;
 
 import static com.android.launcher3.AbstractFloatingView.TYPE_FOLDER;
@@ -135,6 +140,8 @@ import com.android.launcher3.homescreenfiles.HomeScreenFilesUpdate;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtils;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.icons.FastBitmapDrawable;
+import com.android.launcher3.LauncherPrefs;
+import com.android.launcher3.lightning.PageEffect;
 import com.android.launcher3.logger.LauncherAtom;
 import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.logging.StatsLogManager;
@@ -1435,6 +1442,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     protected void onPageEndTransition() {
         super.onPageEndTransition();
         updateChildrenLayersEnabled();
+        final String effect = LauncherPrefs.get(getContext()).get(LauncherPrefs.PAGE_EFFECT);
+        for (int i = 0; i < getChildCount(); i++) {
+            PageEffect.apply(getChildAt(i), 0, effect, mPageSpacing);
+        }
 
         endPageTransitionTrace();
 
@@ -1640,11 +1651,15 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     private void updatePageScrollValues() {
         int screenCenter = getScrollX() + getMeasuredWidth() / 2;
+        final String effect = LauncherPrefs.get(getContext()).get(LauncherPrefs.PAGE_EFFECT);
+        final boolean animate = isPageInTransition() && !workspaceInModalState()
+                && !mIsSwitchingState && getPanelCount() == 1;
         for (int i = 0; i < getChildCount(); i++) {
             CellLayout child = (CellLayout) getChildAt(i);
             if (child != null) {
                 float scrollProgress = getScrollProgress(screenCenter, child, i);
                 child.setScrollProgress(scrollProgress);
+                PageEffect.apply(child, animate ? scrollProgress : 0, effect, mPageSpacing);
             }
         }
     }

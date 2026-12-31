@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.android.launcher3.folder;
 
 import static com.android.launcher3.UtilitiesKt.drawWorkspaceItemSelectionHighlight;
@@ -157,6 +162,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     private float mScaleForReorderBounce = 1f;
 
+    private LargeFolderPanel mLargePanel;
+
     private static final Property<FolderIcon, Float> DOT_SCALE_PROPERTY
             = new Property<FolderIcon, Float>(Float.TYPE, "dotScale") {
         @Override
@@ -269,8 +276,27 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         icon.mPreviewVerifier = createFolderGridOrganizer(activity.getDeviceProfile());
         icon.mPreviewVerifier.setFolderInfo(folderInfo);
         icon.updatePreviewItems(false);
+        icon.syncLargeFolder();
 
         return icon;
+    }
+
+    public void syncLargeFolder() {
+        if (LargeFolderPanel.isLarge(mInfo)) {
+            if (mLargePanel == null) {
+                mLargePanel = new LargeFolderPanel(this);
+                addView(mLargePanel);
+            }
+            mLargePanel.bind();
+        } else if (mLargePanel != null) {
+            removeView(mLargePanel);
+            mLargePanel = null;
+            DeviceProfile grid = mActivity.getDeviceProfile();
+            ((FrameLayout.LayoutParams) mFolderName.getLayoutParams()).topMargin =
+                    grid.getWorkspaceProfile().getIconSizePx()
+                            + grid.getWorkspaceProfile().getIconDrawablePaddingPx();
+            requestLayout();
+        }
     }
 
     public void animateBgShadowAndStroke() {
@@ -538,6 +564,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         for (ItemInfo si : mInfo.getContents()) {
             mDotInfo.addDotInfo(mActivity.getDotInfoForItem(si));
         }
+        if (mLargePanel != null) {
+            mLargePanel.refreshDots();
+        }
         boolean isDotted = mDotInfo.hasDot();
         float newDotScale = isDotted ? 1f : 0f;
         // Animate when a dot is first added or when it is removed.
@@ -618,6 +647,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     @Override
     public void setIconVisible(boolean visible) {
         mBackgroundIsVisible = visible;
+        if (mLargePanel != null) {
+            mLargePanel.setVisibility(visible ? VISIBLE : INVISIBLE);
+        }
         invalidate();
     }
 
@@ -645,6 +677,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (!mBackgroundIsVisible) return;
 
         mPreviewItemManager.recomputePreviewDrawingParams();
+
+        if (mLargePanel != null) return;
 
         if (!mBackground.drawingDelegated()) {
             mBackground.drawBackground(canvas);
@@ -682,6 +716,13 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (mLargePanel != null) {
+            setPadding(0, 0, 0, 0);
+            mLargePanel.fit(MeasureSpec.getSize(widthMeasureSpec),
+                    MeasureSpec.getSize(heightMeasureSpec));
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         boolean shouldShowLabel = mFolderName.shouldShowLabel();
         boolean shouldCenterIcon = mActivity.getDeviceProfile().getWorkspaceProfile()
                 .getIconCenterVertically();
@@ -735,6 +776,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
      */
     public void updatePreviewItems(Predicate<ItemInfo> itemCheck) {
         mPreviewItemManager.updatePreviewItems(itemCheck);
+        if (mLargePanel != null) {
+            mLargePanel.bind();
+        }
     }
 
     public void onItemsChanged(boolean animate) {
@@ -742,6 +786,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         updateDotInfo();
         setContentDescription(getAccessiblityTitle(mInfo.title));
         updatePreviewItems(animate);
+        syncLargeFolder();
         invalidate();
         requestLayout();
     }
@@ -815,6 +860,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     public void getWorkspaceVisualDragBounds(Rect bounds) {
+        if (mLargePanel != null) {
+            bounds.set(mLargePanel.getLeft(), mLargePanel.getTop(), mLargePanel.getRight(),
+                    mLargePanel.getBottom());
+            return;
+        }
         getPreviewBounds(bounds);
     }
 

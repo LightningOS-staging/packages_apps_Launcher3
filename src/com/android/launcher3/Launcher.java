@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -178,6 +179,7 @@ import com.android.launcher3.keyboard.ViewGroupFocusHelper;
 import com.android.launcher3.logger.LauncherAtom;
 import com.android.launcher3.logger.LauncherAtom.ContainerInfo;
 import com.android.launcher3.logger.LauncherAtom.WorkspaceContainer;
+import com.android.launcher3.lightning.UnlockEntrance;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.logging.InstanceIdSequence;
@@ -505,6 +507,8 @@ public class Launcher extends StatefulActivity<LauncherState>
 
         // Listen for screen turning off
         ScreenOnTracker.INSTANCE.get(this).addListener(mScreenOnListener);
+        mUnlockEntrance = new UnlockEntrance(this);
+        ScreenOnTracker.INSTANCE.get(this).addListener(mUnlockEntrance);
         getSystemUiController().updateUiState(SystemUiController.UI_STATE_BASE_WINDOW,
                 Themes.getAttrBoolean(this, R.attr.isWorkspaceDarkText)
                 || LauncherPrefs.DARK_STATUS_BAR.get(this));
@@ -1157,6 +1161,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         super.onResume();
         mLauncherUiState.setIsResumedActivity(true);
         DragView.removeAllViews(this);
+        mUnlockEntrance.playIfUnlocked();
         TraceHelper.INSTANCE.endSection();
 
         LauncherAppState.INSTANCE.executeIfCreated(app -> app.checkIfRestartNeeded());
@@ -1465,6 +1470,8 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     private final ScreenOnListener mScreenOnListener = this::onScreenOnChanged;
 
+    private UnlockEntrance mUnlockEntrance;
+
     @Override
     public void onDetachedFromWindow() {
         super.onDetachedFromWindow();
@@ -1657,6 +1664,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             mNaturalScrollingChangedSafeCloseable = null;
         }
         ScreenOnTracker.INSTANCE.get(this).removeListener(mScreenOnListener);
+        ScreenOnTracker.INSTANCE.get(this).removeListener(mUnlockEntrance);
 
         mModel.removeCallbacks(modelCallbacks);
         mRotationHelper.destroy();
