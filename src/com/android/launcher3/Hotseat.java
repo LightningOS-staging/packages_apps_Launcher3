@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2011 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +44,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
 
+import com.android.internal.lightning.LightningMaterial;
 import com.android.launcher3.ShortcutAndWidgetContainer.TranslationProvider;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.dagger.LauncherComponentProvider;
@@ -109,6 +111,7 @@ public class Hotseat extends CellLayout implements Insettable {
     private final View mQsb;
 
     private @Nullable Drawable mDockBackground;
+    private int mDockAlpha;
 
     public Hotseat(Context context) {
         this(context, null);
@@ -345,10 +348,21 @@ public class Hotseat extends CellLayout implements Insettable {
     }
 
     public void setDockBackground(int alpha) {
-        mDockBackground = getContext().getDrawable(R.drawable.bkg_appseat).mutate();
+        mDockAlpha = alpha;
+        mDockBackground = LightningMaterial.get(getContext()).decorate(getContext(),
+                getContext().getDrawable(R.drawable.bkg_appseat).mutate(),
+                LightningMaterial.isBlurAvailable(getContext()));
         mDockBackground.setAlpha(alpha);
         setWillNotDraw(false);
         invalidate();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE && mDockBackground != null) {
+            setDockBackground(mDockAlpha);
+        }
     }
 
     @Override

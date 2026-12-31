@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +23,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.provider.Settings
 import com.android.app.animation.Interpolators
 import com.android.launcher3.Flags
 import com.android.launcher3.R
@@ -152,6 +154,13 @@ class TaskbarBackgroundRenderer(private val context: TaskbarActivityContext) {
     fun draw(canvas: Canvas) {
         if (isInSetup) return
         val isTransientTaskbar = context.isTransientTaskbar
+        if (!context.isPrimaryDisplay && !isTransientTaskbar) {
+            val style = Settings.Secure.getInt(context.contentResolver, DEX_TASKBAR, DEX_FLOATING)
+            if (style != DEX_FULL_WIDTH) {
+                drawDexBackground(canvas, style == DEX_CENTRED)
+                return
+            }
+        }
         canvas.save()
         if (!isTransientTaskbar || transientBackgroundBounds.isEmpty || isAnimatingPinning) {
             drawPersistentBackground(canvas)
@@ -162,6 +171,26 @@ class TaskbarBackgroundRenderer(private val context: TaskbarActivityContext) {
             drawTransientBackground(canvas)
         }
         canvas.restore()
+    }
+
+    private fun drawDexBackground(canvas: Canvas, centred: Boolean) {
+        val density = context.resources.displayMetrics.density
+        val height = min(maxPersistentTaskbarHeight, backgroundHeight)
+        val verticalInset = DEX_VERTICAL_INSET_DP * density
+        if (height <= 2 * verticalInset) return
+        val fullWidth = canvas.width - 2 * DEX_SIDE_MARGIN_DP * density
+        val iconsWidth = context.currentTaskbarWidth
+        val width =
+            if (centred && iconsWidth > 0) {
+                min(fullWidth, iconsWidth + 2 * DEX_ICON_PADDING_DP * density)
+            } else {
+                fullWidth
+            }
+        val left = (canvas.width - width) / 2f
+        val top = canvas.height - height + verticalInset
+        val bottom = canvas.height - verticalInset
+        val radius = (bottom - top) / 2f
+        canvas.drawRoundRect(left, top, left + width, bottom, radius, radius, paint)
     }
 
     private fun drawPersistentBackground(canvas: Canvas) {
@@ -283,6 +312,13 @@ class TaskbarBackgroundRenderer(private val context: TaskbarActivityContext) {
 
     companion object {
         const val MAX_ROUNDNESS = 1f
+        private const val DEX_TASKBAR = "lightning_dex_taskbar"
+        private const val DEX_FLOATING = 0
+        private const val DEX_FULL_WIDTH = 1
+        private const val DEX_CENTRED = 2
+        private const val DEX_SIDE_MARGIN_DP = 12
+        private const val DEX_VERTICAL_INSET_DP = 5
+        private const val DEX_ICON_PADDING_DP = 16
         private const val STROKE_ALPHA = 51
         private const val DARK_THEME_SHADOW_ALPHA = 51f
         private const val LIGHT_THEME_SHADOW_ALPHA = 25f
