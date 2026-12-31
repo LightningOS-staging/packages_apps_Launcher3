@@ -13,6 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.quickstep;
 
@@ -27,6 +31,7 @@ import android.app.ActivityManagerNative;
 import android.app.ActivityOptions;
 import android.app.IActivityManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.RemoteException;
@@ -384,6 +389,48 @@ public interface TaskShortcutFactory {
             return Collections.singletonList(new FloatingTaskShortcut(container, taskContainer));
         }
     };
+
+    TaskShortcutFactory WORKSPACE = new TaskShortcutFactory() {
+        @Override
+        public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
+                TaskContainer taskContainer) {
+            final Task task = taskContainer.getTask();
+            if (!task.isDockable || Settings.Secure.getInt(
+                    container.asContext().getContentResolver(),
+                    "lightning_workspace_menu", 0) == 0) {
+                return null;
+            }
+
+            return Collections.singletonList(new WorkspaceSystemShortcut(container,
+                    taskContainer));
+        }
+    };
+
+    class WorkspaceSystemShortcut extends SystemShortcut<RecentsViewContainer> {
+        private final TaskView mTaskView;
+
+        public WorkspaceSystemShortcut(RecentsViewContainer container,
+                TaskContainer taskContainer) {
+            super(R.drawable.ic_desktop_add, R.string.recent_task_option_workspace,
+                    container, taskContainer.getItemInfo(), taskContainer.getTaskView());
+            mTaskView = taskContainer.getTaskView();
+        }
+
+        @Override
+        public void onClick(View view) {
+            dismissTaskMenuView();
+            final Context context = view.getContext().getApplicationContext();
+            final Intent intent = new Intent("com.lightning.workspace.ADD")
+                    .setPackage("com.android.systemui")
+                    .putExtra("taskId", mTaskView.getFirstTask().key.id);
+            final RecentsView rv = mTarget.getOverviewPanel();
+            rv.switchToScreenshot(() ->
+                    rv.finishRecentsAnimation(true /* toRecents */, false /* shouldPip */, () -> {
+                        mTarget.returnToHomescreenAfterFreeformShortcut();
+                        rv.getHandler().post(() -> context.sendBroadcast(intent));
+                    }));
+        }
+    }
 
     TaskShortcutFactory PIN = new TaskShortcutFactory() {
         @Override

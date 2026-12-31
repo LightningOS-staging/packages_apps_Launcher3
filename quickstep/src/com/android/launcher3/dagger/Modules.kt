@@ -13,6 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.launcher3.dagger
 
@@ -367,6 +371,7 @@ object TaskOverlayModule {
             TaskShortcutFactory.SPLIT_SELECT,
             TaskShortcutFactory.UNINSTALL,
             TaskShortcutFactory.PIN,
+            TaskShortcutFactory.WORKSPACE,
             TaskShortcutFactory.INSTALL,
             TaskShortcutFactory.FLOATING,
             TaskShortcutFactory.FREE_FORM,
