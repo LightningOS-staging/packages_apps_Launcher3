@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -77,6 +78,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
 
+import com.android.internal.lightning.LightningMaterial;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.Alarm;
 import com.android.launcher3.CellLayout;
@@ -1484,7 +1486,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     }
 
     int getToneColor() {
-        return getToneColor(R.array.ls_folder_tone_bg, mInfo == null ? 0 : mInfo.getTone());
+        final Context context = getContext();
+        return LightningMaterial.get(context).color(context,
+                getToneColor(R.array.ls_folder_tone_bg, mInfo == null ? 0 : mInfo.getTone()),
+                LightningMaterial.isBlurAvailable(context));
     }
 
     private int getToneColor(int arrayRes, int tone) {
@@ -1539,6 +1544,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         int ringGap = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_ring_gap);
         int ring = getResources().getDimensionPixelSize(R.dimen.ls_folder_tone_ring);
         mBackground.setColor(getToneColor());
+        final LightningMaterial material = LightningMaterial.get(getContext());
+        mBackground.setStroke(material.isStock() ? 0 : Math.round(material.rimWidthDp()
+                * getResources().getDisplayMetrics().density),
+                material.rimColors(getContext())[0]);
         mFolderName.setTextColor(on);
         mPageIndicator.setPaintColor(on);
         ((View) mPageIndicator).invalidate();
