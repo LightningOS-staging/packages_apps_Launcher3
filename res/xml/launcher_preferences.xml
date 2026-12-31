@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2015 Google Inc.
+     Copyright (C) 2026 LightningOS
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -29,10 +30,6 @@
     <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_quick_tweaks" />
 
     <com.android.launcher3.settings.LsTweaksPreference android:key="ls_tweaks" />
-
-    <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_recents_style" />
-
-    <com.android.launcher3.settings.LsRecentsStylePreference android:key="ls_recents_style" />
 
     <com.android.launcher3.settings.LsSectionPreference android:title="@string/ls_settings_more" />
 
