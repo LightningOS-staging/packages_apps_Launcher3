@@ -138,7 +138,7 @@ public class PinnedAppsRow extends LinearLayout implements FloatingHeaderRow,
 
     @Override
     public boolean hasVisibleContent() {
-        if (mApps.isEmpty()) {
+        if (mApps.isEmpty() || !PinnedApps.isShown(getContext())) {
             return false;
         }
         DrawerChipsRow chips =

@@ -23,6 +23,9 @@ object PinnedApps {
             .mapNotNull { ComponentKey.fromString(it) }
 
     @JvmStatic
+    fun isShown(context: Context) = LauncherPrefs.DRAWER_TOP_ROW.get(context) == "pinned"
+
+    @JvmStatic
     fun isPinned(context: Context, key: ComponentKey) = key in get(context)
 
     @JvmStatic

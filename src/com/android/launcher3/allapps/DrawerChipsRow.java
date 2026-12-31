@@ -183,7 +183,8 @@ public class DrawerChipsRow extends LinearLayout implements FloatingHeaderRow {
         if (!isScrolledOut) {
             setTranslationY(scroll);
         }
-        setAlpha(isScrolledOut ? 0 : 1);
+        float fade = 1f + 3f * scroll / getExpectedHeight();
+        setAlpha(isScrolledOut ? 0 : Math.max(0f, Math.min(1f, fade)));
         if (getVisibility() != GONE) {
             AlphaUpdateListener.updateVisibility(this);
         }

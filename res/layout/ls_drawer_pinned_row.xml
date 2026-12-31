@@ -30,9 +30,5 @@
         android:id="@+id/ls_drawer_pinned_apps"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_ls_drawer_pinned"
-        android:orientation="horizontal"
-        android:paddingHorizontal="6dp"
-        android:paddingTop="@dimen/ls_drawer_pinned_padding_top"
-        android:paddingBottom="@dimen/ls_drawer_pinned_padding_bottom" />
+        android:orientation="horizontal" />
 </com.android.launcher3.allapps.PinnedAppsRow>

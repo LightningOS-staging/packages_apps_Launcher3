@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2020 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,10 +19,13 @@ package com.android.launcher3.secondarydisplay;
 import static android.content.Context.MODE_PRIVATE;
 
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
+import android.content.pm.PackageManager;
 import android.os.Process;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -42,12 +46,12 @@ import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.util.Executors;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Adapter to manage pinned apps and show then in a grid.
@@ -87,7 +91,7 @@ public class PinnedAppsAdapter extends BaseAdapter implements OnSharedPreference
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
         if (PINNED_APPS_KEY.equals(key)) {
             Executors.MODEL_EXECUTOR.submit(() -> {
-                Set<ComponentKey> apps = prefs.getStringSet(key, Collections.emptySet())
+                Set<ComponentKey> apps = prefs.getStringSet(key, defaultPins())
                         .stream()
                         .map(this::parseComponentKey)
                         .filter(Objects::nonNull)
@@ -183,6 +187,19 @@ public class PinnedAppsAdapter extends BaseAdapter implements OnSharedPreference
                                     copy.stream().map(this::encode).collect(Collectors.toSet()))
                             .apply());
         }
+    }
+
+    private Set<String> defaultPins() {
+        PackageManager pm = mLauncher.getPackageManager();
+        return Stream.of(
+                        new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_FILES),
+                        new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_GALLERY),
+                        new Intent(Settings.ACTION_SETTINGS))
+                .flatMap(query -> pm.queryIntentActivities(query, 0).stream().limit(1))
+                .map(info -> pm.getLaunchIntentForPackage(info.activityInfo.packageName))
+                .filter(Objects::nonNull)
+                .map(intent -> intent.getComponent().flattenToString())
+                .collect(Collectors.toSet());
     }
 
     private ComponentKey parseComponentKey(String string) {
