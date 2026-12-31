@@ -53,6 +53,7 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
+import com.android.launcher3.folder.RadialFolder;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
 import com.android.launcher3.logging.InstanceId;
@@ -152,7 +153,9 @@ public class ItemClickHandler {
     private static void openFolder(View v, Folder folder) {
         if (!folder.isOpen() && !folder.isDestroyed()) {
             // Open the requested folder
-            folder.animateOpen();
+            if (!RadialFolder.show(v, folder)) {
+                folder.animateOpen();
+            }
             StatsLogManager.newInstance(v.getContext()).logger().withItemInfo(folder.mInfo)
                     .log(LAUNCHER_FOLDER_OPEN);
         }

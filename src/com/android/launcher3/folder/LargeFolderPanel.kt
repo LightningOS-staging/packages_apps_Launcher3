@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import com.android.internal.lightning.LightningMaterial
@@ -58,17 +59,44 @@ class LargeFolderPanel(private val icon: FolderIcon) : FrameLayout(icon.context)
             add(tile)
         }
         if (contents.size > shown.size) {
-            val more = TextView(context)
-            more.text = context.getString(R.string.ls_folder_more, contents.size - shown.size)
-            more.gravity = Gravity.CENTER
-            more.textSize = 18f
-            more.setTextColor(context.getColor(R.color.materialColorOnSurface))
+            val more = moreTile(apps.drop(shown.size).take(TILES), contents.size - shown.size)
             more.setOnClickListener { icon.performClick() }
             more.setOnLongClickListener { icon.performLongClick() }
             add(more)
         }
         applyColor()
         place()
+    }
+
+    private fun moreTile(rest: List<WorkspaceItemInfo>, count: Int): View {
+        val label = context.getString(R.string.ls_folder_more, count)
+        if (rest.isEmpty()) {
+            return TextView(context).apply {
+                text = label
+                gravity = Gravity.CENTER
+                textSize = 18f
+                setTextColor(context.getColor(R.color.materialColorOnSurface))
+            }
+        }
+        val size = icon.mActivity.deviceProfile.workspaceProfile.iconSizePx
+        val mini = (size * MINI).roundToInt()
+        val corners =
+            intArrayOf(
+                Gravity.TOP or Gravity.LEFT,
+                Gravity.TOP or Gravity.RIGHT,
+                Gravity.BOTTOM or Gravity.LEFT,
+                Gravity.BOTTOM or Gravity.RIGHT,
+            )
+        val cluster = FrameLayout(context)
+        rest.forEachIndexed { index, app ->
+            val image = ImageView(context)
+            image.setImageDrawable(app.newIcon(context))
+            cluster.addView(image, LayoutParams(mini, mini, corners[index]))
+        }
+        return FrameLayout(context).apply {
+            contentDescription = label
+            addView(cluster, LayoutParams(size, size, Gravity.CENTER))
+        }
     }
 
     private fun add(tile: View) {
@@ -156,6 +184,7 @@ class LargeFolderPanel(private val icon: FolderIcon) : FrameLayout(icon.context)
         private const val MARGIN_DP = 4
         private const val LABEL_GAP_DP = 4
         private const val CORNER = 0.2f
+        private const val MINI = 0.45f
 
         @JvmStatic
         fun isLarge(info: FolderInfo) =

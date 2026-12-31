@@ -114,4 +114,104 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:title="@string/ls_organizer_title">
+
+        <Preference
+            android:key="pref_home_organizer"
+            android:title="@string/ls_organizer_title"
+            android:summary="@string/ls_organizer_summary"
+            android:persistent="false"
+            launcher:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_home_organizer_undo"
+            android:title="@string/ls_organize_undo"
+            android:persistent="false"
+            launcher:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/ls_motion_category_title">
+
+        <ListPreference
+            android:key="pref_page_effect"
+            android:title="@string/ls_page_effect_title"
+            android:dialogTitle="@string/ls_page_effect_title"
+            android:entries="@array/ls_page_effect_entries"
+            android:entryValues="@array/ls_page_effect_values"
+            android:defaultValue="slide"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="pref_unlock_entrance"
+            android:title="@string/ls_unlock_entrance_title"
+            android:dialogTitle="@string/ls_unlock_entrance_title"
+            android:entries="@array/ls_unlock_entrance_entries"
+            android:entryValues="@array/ls_unlock_entrance_values"
+            android:defaultValue="off"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/ls_folder_popup_category">
+
+        <ListPreference
+            android:key="pref_folder_popup_style"
+            android:title="@string/ls_folder_popup_style"
+            android:dialogTitle="@string/ls_folder_popup_style"
+            android:entries="@array/ls_folder_popup_style_entries"
+            android:entryValues="@array/ls_folder_popup_style_values"
+            android:defaultValue="grid"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="pref_folder_popup_size"
+            android:title="@string/ls_folder_popup_size"
+            android:dialogTitle="@string/ls_folder_popup_size"
+            android:entries="@array/ls_folder_popup_size_entries"
+            android:entryValues="@array/ls_folder_popup_size_values"
+            android:defaultValue="medium"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+        <com.android.launcher3.settings.preferences.CustomSeekBarPreference
+            android:key="pref_folder_flick_distance"
+            android:title="@string/ls_folder_flick_distance"
+            android:persistent="true"
+            android:max="100"
+            settings:min="10"
+            android:defaultValue="50" />
+
+        <com.android.launcher3.settings.preferences.CustomSeekBarPreference
+            android:key="pref_folder_flick_speed"
+            android:title="@string/ls_folder_flick_speed"
+            android:persistent="true"
+            android:max="100"
+            settings:min="10"
+            android:defaultValue="50" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_folder_background_blur"
+            android:title="@string/ls_folder_background_blur"
+            android:defaultValue="true"
+            launcher:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_folder_haptics"
+            android:title="@string/ls_folder_haptics"
+            android:defaultValue="true"
+            launcher:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
 </androidx.preference.PreferenceScreen>

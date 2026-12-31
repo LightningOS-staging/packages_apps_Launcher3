@@ -310,4 +310,109 @@
         <item>fall</item>
         <item>fade_out</item>
     </string-array>
+    <string name="ls_folder_large">Large folder</string>
+    <string name="ls_folder_small">Small folder</string>
+    <string name="ls_folder_color">Folder color</string>
+    <string name="ls_folder_no_room">Not enough room on this page</string>
+    <string name="ls_folder_more">+<xliff:g id="count" example="3">%1$d</xliff:g></string>
+    <string name="ls_motion_category_title">Motion</string>
+    <string name="ls_page_effect_title">Page effect</string>
+    <string name="ls_unlock_entrance_title">Unlock entrance</string>
+    <string-array name="ls_page_effect_entries">
+        <item>Slide</item>
+        <item>Cube</item>
+        <item>Flip</item>
+        <item>Wave</item>
+        <item>Fade</item>
+    </string-array>
+    <string-array name="ls_page_effect_values" translatable="false">
+        <item>slide</item>
+        <item>cube</item>
+        <item>flip</item>
+        <item>wave</item>
+        <item>fade</item>
+    </string-array>
+    <string-array name="ls_unlock_entrance_entries">
+        <item>Off</item>
+        <item>Rise</item>
+        <item>Zoom</item>
+        <item>Spiral</item>
+    </string-array>
+    <string-array name="ls_unlock_entrance_values" translatable="false">
+        <item>off</item>
+        <item>rise</item>
+        <item>zoom</item>
+        <item>spiral</item>
+    </string-array>
+    <string name="ls_folder_from_apps">Folder from apps</string>
+    <string name="ls_folder_selected"><xliff:g id="count" example="2">%1$d</xliff:g> selected</string>
+    <string name="ls_folder_create">Create folder</string>
+    <string name="ls_folder_no_space">No free space on the home screen</string>
+    <string name="ls_organizer_title">Home organizer</string>
+    <string name="ls_organizer_summary">Arrange home screen apps, with a preview first</string>
+    <string name="ls_organize_category">By category</string>
+    <string name="ls_organize_name">A to Z</string>
+    <string name="ls_organize_usage">Most used</string>
+    <string name="ls_organize_loose">Not in a folder</string>
+    <string name="ls_organize_apply">Apply</string>
+    <string name="ls_organize_undo">Undo last arrangement</string>
+    <string name="ls_organize_undone">Old layout restored</string>
+    <string name="ls_organize_stale">The home screen changed, so nothing was moved</string>
+    <string name="ls_organize_locked">Unlock the home screen layout first</string>
+    <string name="ls_organize_nothing">Add more apps to the home screen first</string>
+    <string name="ls_category_games">Games</string>
+    <string name="ls_category_media">Media</string>
+    <string name="ls_category_communication">Communication</string>
+    <string name="ls_category_news">News</string>
+    <string name="ls_category_travel">Travel</string>
+    <string name="ls_category_work">Work</string>
+    <string name="ls_category_tools">Tools</string>
+    <string name="ls_category_other">Other</string>
+    <string name="ls_folder_popup_category">Popup folders</string>
+    <string name="ls_folder_popup_style">Folder style</string>
+    <string name="ls_folder_popup_size">Popup size</string>
+    <string name="ls_folder_flick_distance">Flick distance</string>
+    <string name="ls_folder_flick_speed">Flick speed</string>
+    <string name="ls_folder_background_blur">Blur behind folder</string>
+    <string name="ls_folder_haptics">Folder vibration</string>
+    <string name="ls_folder_turn_left">Turn left</string>
+    <string name="ls_folder_turn_right">Turn right</string>
+    <string name="ls_folder_show_grid">Show as grid</string>
+    <string name="ls_countdown_label">Countdown</string>
+    <string name="ls_countdown_description">Days left until a date you pick</string>
+    <string name="ls_countdown_setup">Tap to set a date</string>
+    <string name="ls_countdown_name_hint">What are you counting down to?</string>
+    <string name="ls_countdown_days">days left</string>
+    <string name="ls_countdown_today">is today</string>
+    <string name="ls_countdown_past">days ago</string>
+    <string name="ls_music_label">Music</string>
+    <string name="ls_music_description">What is playing, with controls</string>
+    <string name="ls_music_idle">Nothing playing</string>
+    <string name="ls_music_previous">Previous</string>
+    <string name="ls_music_play">Play or pause</string>
+    <string name="ls_music_next">Next</string>
+    <string-array name="ls_folder_popup_style_entries">
+        <item>Grid</item>
+        <item>Circular</item>
+        <item>Arc</item>
+        <item>Rail</item>
+    </string-array>
+    <string-array name="ls_folder_popup_style_values" translatable="false">
+        <item>grid</item>
+        <item>circular</item>
+        <item>arc</item>
+        <item>rail</item>
+    </string-array>
+    <string-array name="ls_folder_popup_size_entries">
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+    </string-array>
+    <string-array name="ls_folder_popup_size_values" translatable="false">
+        <item>small</item>
+        <item>medium</item>
+        <item>large</item>
+    </string-array>
+    <string name="ls_clock_label">Clock</string>
+    <string name="ls_clock_description">Time and today\'s date</string>
 </resources>

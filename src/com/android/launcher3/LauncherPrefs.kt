@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2023 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -286,12 +287,25 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         @JvmField val ALLOW_WALLPAPER_ZOOMING = backedUpItem("pref_allow_wallpaper_zooming", true)
         @JvmField val DARK_STATUS_BAR = backedUpItem("pref_dark_status_bar", false)
         @JvmField val DRAWER_SCROLLBAR = backedUpItem("pref_drawer_scrollbar", true)
+        @JvmField val DRAWER_TOP_ROW = backedUpItem("pref_drawer_top_row", "suggestions")
         @JvmField val DRAWER_SEARCH = backedUpItem("pref_drawer_search", true)
         @JvmField val DRAWER_BLUR = backedUpItem("pref_drawer_blur", true)
         @JvmField val FONT_SIZE = backedUpItem("pref_custom_font_size", 100)
         @JvmField val HOTSEAT_OPACITY = backedUpItem("pref_hotseat_opacity", 55)
         @JvmField val ICON_SIZE = backedUpItem("pref_custom_icon_size", 100)
+        @JvmField val ORGANIZER_UNDO = nonRestorableItem("pref_organizer_undo", "")
+        @JvmField val PAGE_EFFECT = backedUpItem("pref_page_effect", "slide")
+        @JvmField val FOLDER_POPUP_STYLE = backedUpItem("pref_folder_popup_style", "grid")
+        @JvmField val FOLDER_POPUP_SIZE = backedUpItem("pref_folder_popup_size", "medium")
+        @JvmField val FOLDER_FLICK_DISTANCE = backedUpItem("pref_folder_flick_distance", 50)
+        @JvmField val FOLDER_FLICK_SPEED = backedUpItem("pref_folder_flick_speed", 50)
+        @JvmField val FOLDER_BACKGROUND_BLUR = backedUpItem("pref_folder_background_blur", true)
+        @JvmField val FOLDER_HAPTICS = backedUpItem("pref_folder_haptics", true)
+        @JvmField val UNLOCK_ENTRANCE = backedUpItem("pref_unlock_entrance", "off")
         @JvmField val RECENTS_CARD_STACK = backedUpItem("pref_recents_card_stack", false)
+        @JvmField val RECENTS_STYLE = backedUpItem("pref_recents_style", "")
+        @JvmField val RECENTS_OPEN_ANIM = backedUpItem("pref_recents_open_anim", "default")
+        @JvmField val RECENTS_CLOSE_ANIM = backedUpItem("pref_recents_close_anim", "fly_up")
         @JvmField val RECENTS_CLEAR_ALL = backedUpItem("pref_recents_clear_all", true)
         @JvmField val RECENTS_LENS = backedUpItem("pref_recents_lens", false)
         @JvmField val RECENTS_MEMINFO = backedUpItem("pref_recents_meminfo", true)
