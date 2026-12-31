@@ -65,6 +65,7 @@ object GlanceUpdater : OmniJawsClient.OmniJawsObserver {
             )
             OmniJawsClient.get().addObserver(context, this)
             observeCalendar(context)
+            GlanceCards.start(context)
         }
         refresh(context)
     }
@@ -76,6 +77,7 @@ object GlanceUpdater : OmniJawsClient.OmniJawsObserver {
         context.unregisterReceiver(timeReceiver)
         OmniJawsClient.get().removeObserver(context, this)
         context.contentResolver.unregisterContentObserver(calendarObserver)
+        GlanceCards.stop(context)
     }
 
     fun onCalendarAccessChanged(context: Context) {
@@ -112,6 +114,7 @@ object GlanceUpdater : OmniJawsClient.OmniJawsObserver {
 
     private fun update(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
+        GlanceCards.update(context, manager)
         val glanceIds = manager.getAppWidgetIds(ComponentName(context, GlanceWidgetProvider::class.java))
         val weatherIds = manager.getAppWidgetIds(ComponentName(context, GlanceWeatherProvider::class.java))
         val calendarIds =

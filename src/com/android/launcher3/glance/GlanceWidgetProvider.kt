@@ -19,3 +19,14 @@ open class GlanceWidgetProvider : AppWidgetProvider() {
 class GlanceWeatherProvider : GlanceWidgetProvider()
 
 class GlanceCalendarProvider : GlanceWidgetProvider()
+
+class GlanceMusicProvider : GlanceWidgetProvider()
+
+class GlanceClockProvider : AppWidgetProvider()
+
+class GlanceCountdownProvider : GlanceWidgetProvider() {
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        GlanceCards.removeCountdowns(context, appWidgetIds)
+    }
+}
