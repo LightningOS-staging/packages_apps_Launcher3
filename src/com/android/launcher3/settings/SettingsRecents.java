@@ -24,6 +24,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartFragmentCallback;
@@ -274,6 +275,14 @@ public class SettingsRecents extends CollapsingToolbarBaseActivity
         }
 
         protected boolean initPreference(Preference preference) {
+            if (LauncherPrefs.RECENTS_STYLE.getSharedPrefKey().equals(preference.getKey())) {
+                ListPreference style = (ListPreference) preference;
+                if (style.findIndexOfValue(style.getValue()) < 0) {
+                    boolean stack = LauncherPrefs.get(getContext())
+                            .get(LauncherPrefs.RECENTS_CARD_STACK);
+                    style.setValue(stack ? "card_stack" : "carousel");
+                }
+            }
             return true;
         }
 

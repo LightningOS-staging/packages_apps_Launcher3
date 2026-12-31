@@ -5,6 +5,43 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.launcher3">
 
     <PreferenceCategory
+        android:title="@string/recents_style_category_title">
+
+        <ListPreference
+            android:key="pref_recents_style"
+            android:title="@string/recents_style_title"
+            android:dialogTitle="@string/recents_style_title"
+            android:entries="@array/recents_style_entries"
+            android:entryValues="@array/recents_style_values"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="pref_recents_open_anim"
+            android:title="@string/recents_open_anim_title"
+            android:dialogTitle="@string/recents_open_anim_title"
+            android:entries="@array/recents_open_anim_entries"
+            android:entryValues="@array/recents_open_anim_values"
+            android:defaultValue="default"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="pref_recents_close_anim"
+            android:title="@string/recents_close_anim_title"
+            android:dialogTitle="@string/recents_close_anim_title"
+            android:entries="@array/recents_close_anim_entries"
+            android:entryValues="@array/recents_close_anim_values"
+            android:defaultValue="fly_up"
+            android:summary="%s"
+            android:persistent="true"
+            launcher:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/general_category_title">
 
         <SwitchPreferenceCompat
