@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2020 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,26 +16,18 @@
  */
 package com.android.quickstep;
 
-import static com.android.app.animation.Interpolators.EXAGGERATED_EASE;
-import static com.android.app.animation.Interpolators.LINEAR;
-import static com.android.launcher3.LauncherState.NORMAL;
-import static com.android.launcher3.Utilities.mapBoundToRange;
-import static com.android.launcher3.views.FloatingIconView.SHAPE_PROGRESS_DURATION;
-import static com.android.quickstep.util.FloatingIconViewHelper.getFloatingIconView;
-
 import android.animation.AnimatorSet;
 import android.content.Context;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.IBinder;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.Size;
 import android.view.RemoteAnimationTarget;
 import android.view.View;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherAnimUtils;
@@ -60,10 +53,16 @@ import com.android.quickstep.views.TaskView;
 import com.android.systemui.shared.recents.model.Task;
 import com.android.systemui.shared.system.InputConsumerController;
 import com.android.wm.shell.shared.compat.AnimatedSurfaceUtils;
-
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
+import static com.android.app.animation.Interpolators.EXAGGERATED_EASE;
+import static com.android.app.animation.Interpolators.LINEAR;
+import static com.android.launcher3.LauncherState.NORMAL;
+import static com.android.launcher3.Utilities.mapBoundToRange;
+import static com.android.launcher3.views.FloatingIconView.SHAPE_PROGRESS_DURATION;
+import static com.android.quickstep.util.FloatingIconViewHelper.getFloatingIconView;
 
 /**
  * Temporary class to allow easier refactoring
@@ -120,6 +119,25 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
             };
         }
 
+        final RectF islandTarget = appCanEnterPip || mHandOffAnimationToHome || mIsSwipeForSplit
+                ? null : findIslandTarget(runningTaskTarget);
+        if (islandTarget != null) {
+            mContainer.getRootView().setForceHideBackArrow(true);
+            return new LauncherHomeAnimationFactory() {
+                @NonNull
+                @Override
+                public RectF getWindowTargetRect() {
+                    return islandTarget;
+                }
+
+                @Nullable
+                @Override
+                public TaskView getTargetTaskView() {
+                    return targetTaskView;
+                }
+            };
+        }
+
         TaskView sourceTaskView = mRecentsView == null && targetTaskView == null
                 ? null
                 : targetTaskView == null
@@ -151,6 +169,25 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                     isTargetTranslucent, runningTaskTarget);
         }
         return createIconHomeAnimationFactory(workspaceView, targetTaskView);
+    }
+
+    @Nullable
+    private RectF findIslandTarget(@Nullable RemoteAnimationTarget target) {
+        if (target == null || target.taskInfo == null || target.taskInfo.topActivity == null) {
+            return null;
+        }
+        String value = Settings.Secure.getString(
+                mContext.getContentResolver(), "lightning_island_target");
+        if (value == null) {
+            return null;
+        }
+        String[] parts = value.split(";");
+        if (parts.length != 2 || !Arrays.asList(parts[1].split(","))
+                .contains(target.taskInfo.topActivity.getPackageName())) {
+            return null;
+        }
+        Rect bounds = Rect.unflattenFromString(parts[0]);
+        return bounds == null ? null : new RectF(bounds);
     }
 
     private HomeAnimationFactory createIconHomeAnimationFactory(
