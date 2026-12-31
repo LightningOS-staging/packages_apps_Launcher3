@@ -40,6 +40,7 @@ import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherFiles;
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
+import com.android.launcher3.lightning.HomeOrganizer;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.display.LauncherDisplayInfo;
 import com.android.launcher3.util.SafeCloseable;
@@ -286,7 +287,26 @@ public class SettingsHomescreen extends CollapsingToolbarBaseActivity
         }
 
         protected boolean initPreference(Preference preference) {
+            if ("pref_home_organizer".equals(preference.getKey())) {
+                preference.setOnPreferenceClickListener(p -> {
+                    HomeOrganizer.INSTANCE.choose(getActivity(), this::updateOrganizerUndo);
+                    return true;
+                });
+            } else if ("pref_home_organizer_undo".equals(preference.getKey())) {
+                preference.setEnabled(HomeOrganizer.INSTANCE.canUndo(getContext()));
+                preference.setOnPreferenceClickListener(p -> {
+                    HomeOrganizer.INSTANCE.undo(getContext(), this::updateOrganizerUndo);
+                    return true;
+                });
+            }
             return true;
+        }
+
+        private void updateOrganizerUndo() {
+            Preference undo = findPreference("pref_home_organizer_undo");
+            if (undo != null) {
+                undo.setEnabled(HomeOrganizer.INSTANCE.canUndo(undo.getContext()));
+            }
         }
 
         private void updateIsGoogleAppEnabled() {
