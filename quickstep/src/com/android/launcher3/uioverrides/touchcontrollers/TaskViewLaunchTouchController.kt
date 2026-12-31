@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package com.android.launcher3.uioverrides.touchcontrollers
 
 import android.content.Context
@@ -115,9 +120,10 @@ constructor(
 
     private fun onActionDown(ev: MotionEvent): Boolean {
         taskBeingDragged =
-            recentsView.taskViews
+            recentsView.styles
+                .touchOrder()
                 .firstOrNull {
-                    recentsView.isTaskViewVisible(it) && container.dragLayer.isEventOverView(it, ev)
+                    recentsView.styles.isTouchable(it) && container.dragLayer.isEventOverView(it, ev)
                 }
                 ?.also {
                     verticalFactor =
