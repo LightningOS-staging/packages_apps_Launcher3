@@ -280,8 +280,9 @@ constructor(
         } else {
             val centerPageIndex: Int = recentsView.pageNearestToCenterOfScreen
             // 2 tasks either side of the central task
-            val lowerIndex = max(0, centerPageIndex - 2)
-            val upperIndex = centerPageIndex + 2
+            val reach = if (recentsView.styles.isGrid) 5 else 2
+            val lowerIndex = max(0, centerPageIndex - reach)
+            val upperIndex = centerPageIndex + reach
 
             getTaskViewsWithIndexInParent().filter { (index, _) -> index in lowerIndex..upperIndex }
         }

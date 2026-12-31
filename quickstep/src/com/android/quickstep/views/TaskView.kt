@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2017 The Android Open Source Project
+ * Copyright (C) 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +29,8 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.PointF
 import android.graphics.Rect
+import android.graphics.Shader
+import android.graphics.RenderEffect
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.AttributeSet
@@ -507,10 +510,22 @@ constructor(
             applyTranslationX()
         }
 
-    var stackTranslationX = 0f
-        set(value) {
+    var styleTranslationX = 0f
+        private set(value) {
             field = value
             applyTranslationX()
+        }
+
+    private var styleTranslationY = 0f
+        set(value) {
+            field = value
+            applyTranslationY()
+        }
+
+    private var styleScale = 1f
+        set(value) {
+            field = value
+            applyScale()
         }
 
     var animateToIconTranslationX = 0f
@@ -538,6 +553,7 @@ constructor(
     var splitAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.Split)
     private var modalAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.Modal)
     var animateToIconAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.AnimateToIcon)
+    private var styleAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.Style)
 
     var shouldShowScreenshot = false
         get() = !isRunningTask || field
@@ -1327,7 +1343,7 @@ constructor(
             Log.d(TAG, "onClick - ignoring click: RecentsView is not interactive: $groupTask")
             return
         }
-        launchWithAnimation()
+        recentsView?.styles?.launchFlat { launchWithAnimation() }
         container.statsLogManager
             .logger()
             .withItemInfo(itemInfo)
@@ -1782,7 +1798,8 @@ constructor(
                 dismissScale *
                 animateToIconScale *
                 Utilities.mapRange(modalness, 1f, modalScale) *
-                curveScale
+                curveScale *
+                styleScale
         scaleX = scale
         scaleY = scale
         updateFullscreenParams()
@@ -1797,7 +1814,7 @@ constructor(
                 gridEndTranslationX +
                 persistentTranslationX +
                 animateToIconTranslationX +
-                stackTranslationX
+                styleTranslationX
     }
 
     private fun applyTranslationY() {
@@ -1807,7 +1824,35 @@ constructor(
                 taskResistanceTranslationY +
                 splitSelectTranslationY +
                 persistentTranslationY +
-                animateToIconTranslationY
+                animateToIconTranslationY +
+                styleTranslationY
+    }
+
+    private var styleBlur = 0f
+        set(value) {
+            field = value
+            setRenderEffect(
+                if (value > 0f) {
+                    RenderEffect.createBlurEffect(value, value, Shader.TileMode.CLAMP)
+                } else {
+                    null
+                }
+            )
+        }
+
+    fun applyStylePose(pose: CardPose) {
+        if (styleBlur != pose.blur) styleBlur = pose.blur
+        if (styleTranslationX != pose.x) styleTranslationX = pose.x
+        if (styleTranslationY != pose.y) styleTranslationY = pose.y
+        if (styleScale != pose.scale) styleScale = pose.scale
+        if (styleAlpha != pose.alpha) styleAlpha = pose.alpha
+        if (pose.rotationX != 0f || pose.rotationY != 0f) {
+            cameraDistance =
+                width * RecentsStyle.CAMERA * resources.displayMetrics.densityDpi / 72f
+        }
+        rotation = pose.rotation
+        rotationX = pose.rotationX
+        rotationY = pose.rotationY
     }
 
     private fun onGridProgressChanged() {
@@ -1930,6 +1975,7 @@ constructor(
             Split,
             Modal,
             AnimateToIcon,
+            Style,
         }
 
         private enum class SettledProgress {

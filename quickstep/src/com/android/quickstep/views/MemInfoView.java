@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022 Project Kaleidoscope
+ * Copyright (C) 2026 LightningOS
  *               2024-2025 crDroid Android Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
