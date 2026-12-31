@@ -716,7 +716,8 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
 
     public static final Factory<ActivityContext> PIN_APP = (activity, itemInfo, originalView) -> {
         ComponentName cn = itemInfo.getTargetComponent();
-        if (cn == null || itemInfo.itemType != ITEM_TYPE_APPLICATION) {
+        if (cn == null || itemInfo.itemType != ITEM_TYPE_APPLICATION
+                || !PinnedApps.isShown(originalView.getContext())) {
             return null;
         }
         return new PinApp(activity, itemInfo, originalView, new ComponentKey(cn, itemInfo.user));
